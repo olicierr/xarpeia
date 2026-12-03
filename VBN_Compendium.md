@@ -47,7 +47,7 @@
 ### 2.3 VBN Pontes
 
 - A first, Interregnum-era radio attempt to bind the states together through shared, trusted news "collapsed for lack of funding and a disengaged public."
-- Revived c. 58–75 AAX as "an institutional (not personally-led) initiative to bind Latrevia's linguistically scattered states (Filipinic Baybay, Leyan and Prado; the Germanic far-east territories; Slavic-bordering Ezechiel) together through shared, trusted news." The vision succeeded once television expanded.
+- Revived c. 58–75 AAX as "an institutional (not personally-led) initiative to bind Latrevia's linguistically scattered states (the Baybayan states of Baybay, Leyan and Prado; the Marchan far-east territories; Ezechiel, on the Ezechian-speaking border) together through shared, trusted news." The vision succeeded once television expanded.
 - The Second Republic Constitution (Art. 27) calls VBN "the Second Republic's principal broadcast institution and carrier of the VBN Pontes initiative."
 
 ### 2.4 VBN in the crises
@@ -76,7 +76,7 @@ Also relevant: Nicolatia "generates little news because the Committee keeps it t
 
 ### 2.6 Calendar, used on the sites
 
-Months: Ixarius, Savrius, Caspius, Helius, Nerius, Kiomus, Epta, Exsilius, Ennia, Deka, Endeka, Dodeka. Days (English): Sunday, Monday, Stasday, Wawsday, Winsday, Fyrday, Erday. Year AAX = Gregorian year minus 1860 on the sites.
+Months: Ixarius, Zavrius, Caspius, Helius, Nerius, Kiomus, Epta, Exsilius, Ennia, Deka, Endeka, Dodeka. Days (English): Sunday, Monday, Stasday, Wawsday, Winsday, Fyrday, Erday. Year AAX = Gregorian year minus 1860 on the sites.
 
 ### 2.7 Regnum (Chronicle, "Regnum — Confirmed a Separate Planet")
 

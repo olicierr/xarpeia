@@ -172,7 +172,7 @@
   var nav=document.getElementById('nav'),mb=document.getElementById('menu');
   mb.addEventListener('click',function(){var o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false')});
   nav.addEventListener('click',function(e){if(e.target.tagName==='A'){nav.classList.remove('open');mb.setAttribute('aria-expanded','false')}});
-  var M=['Ixarius','Savrius','Caspius','Helius','Nerius','Kiomus','Epta','Exsilius','Ennia','Deka','Endeka','Dodeka'];
+  var M=['Ixarius','Zavrius','Caspius','Helius','Nerius','Kiomus','Epta','Exsilius','Ennia','Deka','Endeka','Dodeka'];
   var D=['Sunday','Monday','Stasday','Wawsday','Winsday','Fyrday','Erday'];
   var n=new Date(),aax=n.getFullYear()-1860;
   document.getElementById('aaxdate').innerHTML=D[n.getDay()]+' '+n.getDate()+' '+M[n.getMonth()]+'<br>'+aax+' AAX';

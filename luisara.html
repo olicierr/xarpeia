@@ -7,7 +7,7 @@
 <script>
 var LANG='en';try{var sl=localStorage.getItem('luisara-lang');if(sl==='es'||sl==='en')LANG=sl;else if((navigator.language||'').slice(0,2)==='es')LANG='es'}catch(e){}
 function t(es,en){return LANG==='es'?es:en}
-var MO_ES=['Ixario','Savrio','Caspio','Helio','Nerio','Kiomo','Epta','Exsilio','Ennia','Deka','Endeka','Dodeka'],MO_EN=['Ixarius','Savrius','Caspius','Helius','Nerius','Kiomus','Epta','Exsilius','Ennia','Deka','Endeka','Dodeka'];
+var MO_ES=['Ixario','Savrio','Caspio','Helio','Nerio','Kiomo','Epta','Exsilio','Ennia','Deka','Endeka','Dodeka'],MO_EN=['Ixarius','Zavrius','Caspius','Helius','Nerius','Kiomus','Epta','Exsilius','Ennia','Deka','Endeka','Dodeka'];
 var DY_ES=['Domingo','Lunes','Estasdía','Wawsdía','Winsdía','Firdía','Erdía'],DY_EN=['Sunday','Monday','Stasday','Wawsday','Winsday','Fyrday','Erday'];
 function now(){var q=location.search.match(/now=(\d{12})/);if(q){var s=q[1];return new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12))}return new Date()}
 function pad(n){return n<10?'0'+n:n}
@@ -159,7 +159,7 @@ try{var st=localStorage.getItem('luisara-theme');if(st==='dark'||st==='light')do
 var SID=['republica','constitucion','ejecutivo','congreso','regiones','tribunales','defensa','economia','politica','exterior','historia'];
 function render(){
  document.documentElement.lang=LANG;document.title=t('República de Luisara · Portal del Gobierno','Republic of Luisara · Government Portal');
- var menu=P.map(function(p,i){return '<a href="#'+SID[i]+'">'+t(p.ru,p.en)+'</a>'}).join('');
+ var menu=P.map(function(p,i){return '<a href="#'+SID[i]+'">'+t(p.ru,p.en)+'</a>'}).join('')+'<a href="index.html">◂ Xarpeia</a>';
  var idx='<div class="cards">'+P.map(function(p,i){return '<a class="card" href="#'+SID[i]+'"><b>'+t(p.tes,p.ten)+'</b><span>'+t(p.des,p.den)+'</span></a>'}).join('')+'</div>';
  var secs=P.map(function(p,i){return '<section id="'+SID[i]+'" class="sec '+(i%2?'w':'g')+'"><div class="sh"><h2>'+t(p.tes,p.ten)+'</h2><p>'+t(p.des,p.den)+'</p></div><div class="sb">'+p.f()+'</div></section>'}).join('');
  var left='<aside class="side sl"><div class="box"><h4>'+t('Secciones','Sections')+'</h4><div class="bd"><ul>'+P.map(function(p,i){return '<li><a href="#'+SID[i]+'">'+t(p.tes,p.ten)+'</a></li>'}).join('')+'</ul></div></div>'+
@@ -173,7 +173,7 @@ function render(){
  '<div class="hero" id="top"><div class="st g"></div><div class="st w"><span class="sm">'+t('Portal del Gobierno de la','Government portal of the')+'</span></div><div class="st g"><span class="big">REPÚBLICA DE LUISARA</span></div><div class="st w"><span class="sm">'+t('La paz ganada · 335 años de república','La paz ganada · 335 years of republic')+'</span></div><div class="st g"></div><div class="st w"></div><div class="st g"></div></div>'+
  '<nav class="nb" aria-label="'+t('Secciones','Sections')+'"><div class="in">'+menu+'</div><details><summary>'+t('☰ Secciones','☰ Sections')+'</summary>'+menu+'</details></nav>'+
  '<div class="page">'+left+'<div class="center"><div class="intro"><p class="lead">'+t('Información oficial sobre las instituciones de la República de Luisara, la república continua más antigua del continente.','Official information on the institutions of the Republic of Luisara, the oldest continuous republic on the continent.')+'</p>'+idx+'</div>'+secs+'</div>'+right+'</div>'+
- '<div class="foot"><div class="box"><div class="bd"><span>© '+t('República de Luisara · Año 335 · Portal del Gobierno','Republic of Luisara · Year 335 · Government Portal')+'</span><span><a href="index.html">'+t('Portal de Xarpeia','Xarpeia portal')+'</a></span></div></div></div>';
+ '<div class="foot"><div class="box"><div class="bd"><span>© '+t('República de Luisara · Año 335 · Portal del Gobierno','Republic of Luisara · Year 335 · Government Portal')+'</span></div></div></div>';
  document.getElementById('bl').onclick=function(){var y=scrollY;LANG=LANG==='es'?'en':'es';try{localStorage.setItem('luisara-lang',LANG)}catch(e){}render();scrollTo(0,y)};
  document.getElementById('bt').onclick=function(){var y=scrollY;setTheme(curTheme()==='dark'?'light':'dark');render();scrollTo(0,y)};
  var d=document.querySelector('nav.nb details');d.querySelectorAll('a').forEach(function(a){a.onclick=function(){d.removeAttribute('open')}});

@@ -166,17 +166,17 @@
 <p>Voters choose parties, and seats follow each party’s share of the vote within each State. Twenty percent of the seats are set aside for sectoral representatives elected by party list. They come from labour, peasants, the urban poor, indigenous cultural communities, women, youth, Eulons and omegas. The Federal Electoral Commission runs those elections.</p>
 </div>
 <div class="tally">
-<div><b>165</b><span>seats held by the governing coalition (55%)</span></div>
+<div><b>211</b><span>seats held by the governing coalition (70%), counting sectoral seats</span></div>
 <div><b>151</b><span>seats needed for a majority of 300</span></div>
-<div><b>51</b><span>seats held by the United Conservatives, the opposition</span></div>
-<div><b>60</b><span>sectoral seats, most of them allied with the coalition</span></div>
+<div><b>60</b><span>seats held by the United Conservatives, the opposition (49 list, 11 sectoral)</span></div>
+<div><b>60</b><span>sectoral seats, 44 of them held by the four coalition parties</span></div>
 </div>
 <div class="hemi-wrap" id="hemiWrap">
-<svg id="hemi" viewBox="0 0 600 330" role="img" aria-label="Seating chart of the House: 300 seats arranged in a half circle, by party from left to right: Labour and Land Party 33, Social Progressive Party 45, Centre Democratic Party 72, Eastern Alliance 15, sectoral lists 60, regional and independent blocs 24, United Conservatives 51."></svg>
+<svg id="hemi" viewBox="0 0 600 330" role="img" aria-label="Seating chart of the House: 300 seats arranged in a half circle, by party from left to right: Labour and Land Party 46, Social Progressive Party 29, Centre Democratic Party 63, Eastern Alliance 29, sectoral lists 60, regional and independent blocs 24, United Conservatives 49. These are list seats; the 60 sectoral seats are shown as their own bloc."></svg>
 <div class="mid"><b>300</b>seats, seated by party from left to right</div>
 </div>
 <div class="keys" id="houseKeys" role="group" aria-label="Highlight a party in the House"></div>
-<p class="note">Highlight a party to see where it sits. The governing coalition is the Centre Democratic Party, the Social Progressive Party, the Labour and Land Party and the Eastern Alliance. Seat shares follow the 164 AAX election.</p>
+<p class="note">Highlight a party to see where it sits. The governing coalition is the Centre Democratic Party, the Social Progressive Party, the Labour and Land Party and the Eastern Alliance. Seat counts follow the 164 AAX election: 240 list seats, shown by party, and 60 sectoral seats, shown as a bloc. With the sectoral seats each party holds, the totals are Centre Democratic Party 79, Labour and Land Party 60, United Conservatives 60, Social Progressive Party 37, Eastern Alliance 35 and regional and independent blocs 29.</p>
 <div class="two-col" style="margin-top:44px">
 <div>
 <h3>What the House does</h3>
@@ -209,9 +209,9 @@
 </div>
 <div class="tally">
 <div><b>52</b><span>senators, two for each of 26 States</span></div>
-<div><b>27</b><span>seats held by the governing coalition, a majority of one</span></div>
-<div><b>17</b><span>seats held by the United Conservatives</span></div>
-<div><b>8</b><span>seats held by regional and independent blocs, the swing vote</span></div>
+<div><b>36</b><span>seats held by the governing coalition; 27 make a majority</span></div>
+<div><b>10</b><span>seats held by the United Conservatives, the opposition</span></div>
+<div><b>6</b><span>seats held by regional and independent blocs</span></div>
 </div>
 <div class="keys" id="senKeys" role="group" aria-label="Highlight a party in the Senate"></div>
 <div class="sen-grid" id="senGrid" role="group" aria-label="Senators by State"></div>
@@ -318,7 +318,7 @@
 </div>
 <div>
 <b>The Federal Assembly</b>
-<p>Federal Republic of Latrevia. The legislative branch of the Federation, made up of the Senate and the House of Representatives (Art. 13). Latrevian English is the official language, and French, Filipinic and the Slavic dialects are protected heritage languages (Art. 1).</p>
+<p>Federal Republic of Latrevia. The legislative branch of the Federation, made up of the Senate and the House of Representatives (Art. 13). Erimean is the official language, and Solarais, Baybayan, Ezechian and Marchan are protected heritage languages (Art. 1).</p>
 <p>Public office is a public trust (Art. 5-B). <a href="latrevia.html">Latrevia government portal</a> · <a href="executive-palace.html">Office of the President</a> · <a href="congress.html">Commonwealth Congress</a> · <a href="courts.html">Federal Courts</a></p>
 <p class="motto">Iustitia. Libertas. Aequitas.</p>
 <p style="margin-top:14px;opacity:.75">Last viewed <span class="js-date">9 Deka 166 AAX</span>.</p>
@@ -327,7 +327,7 @@
 </footer>
 <script>
 (function () {
-  var MONTHS = ['Ixarius','Savrius','Caspius','Helius','Nerius','Kiomus','Epta','Exsilius','Ennia','Deka','Endeka','Dodeka'];
+  var MONTHS = ['Ixarius','Zavrius','Caspius','Helius','Nerius','Kiomus','Epta','Exsilius','Ennia','Deka','Endeka','Dodeka'];
   var now = new Date();
   var today = now.getDate() + ' ' + MONTHS[now.getMonth()] + ' ' + (now.getFullYear() - 1860) + ' AAX';
   document.querySelectorAll('.js-date').forEach(function (el) { el.textContent = today; });
@@ -369,7 +369,7 @@
   }
 
   /* ---------- House hemicycle ---------- */
-  var HOUSE = [['llp', 33], ['spp', 45], ['cdp', 72], ['ea', 15], ['sec', 60], ['reg', 24], ['uc', 51]];
+  var HOUSE = [['llp', 46], ['spp', 29], ['cdp', 63], ['ea', 29], ['sec', 60], ['reg', 24], ['uc', 49]];
   (function () {
     var svg = document.getElementById('hemi'), wrap = document.getElementById('hemiWrap');
     var rows = 9, r0 = 110, r1 = 290, cx = 300, cy = 312, total = 300;
@@ -404,13 +404,13 @@
 
   /* ---------- Senate ---------- */
   var STATES = [
-    ['Erimos', 'cdp', 'cdp'], ['Lancia', 'cdp', 'spp'], ['Northern Commonwealth', 'uc', 'reg'], ['Las Matthias', 'uc', 'uc'],
-    ['Heliosberg', 'uc', 'uc'], ['Baybay', 'spp', 'llp'], ['Duaterre', 'cdp', 'uc'], ['Alexagrad', 'uc', 'cdp'],
-    ['New Latrei', 'reg', 'uc'], ['New Solaris', 'cdp', 'uc'], ['New Erimos', 'cdp', 'spp'], ['Grasig', 'ea', 'reg'],
-    ['Stadtrand', 'ea', 'ea'], ['Etaiga', 'ea', 'reg'], ['Zufällig', 'reg', 'uc'], ['Akazie', 'ea', 'uc'],
-    ['Ezvill', 'ea', 'uc'], ['Desierto Oriente', 'ea', 'reg'], ['Paradeisos', 'llp', 'reg'], ['Zwei Dörfer', 'uc', 'reg'],
-    ['Grenzgebiet', 'uc', 'uc'], ['Xarvaii', 'llp', 'spp'], ['Bambu', 'uc', 'spp'], ['Aronia', 'uc', 'cdp'],
-    ['Haradia', 'cdp', 'cdp'], ['Bahsin', 'spp', 'llp']
+    ['Erimos', 'spp', 'cdp'], ['Lancia', 'cdp', 'cdp'], ['Northern Commonwealth', 'uc', 'uc'], ['Las Matthias', 'spp', 'cdp'],
+    ['Heliosberg', 'llp', 'reg'], ['Baybay', 'cdp', 'reg'], ['Duaterre', 'uc', 'uc'], ['Alexagrad', 'llp', 'spp'],
+    ['New Latrei', 'cdp', 'uc'], ['New Solaris', 'llp', 'cdp'], ['New Erimos', 'spp', 'cdp'], ['Grasig', 'llp', 'reg'],
+    ['Stadtrand', 'llp', 'ea'], ['Etaiga', 'spp', 'reg'], ['Zufällig', 'cdp', 'uc'], ['Akazie', 'uc', 'ea'],
+    ['Ezvill', 'cdp', 'ea'], ['Desierto Oriente', 'spp', 'cdp'], ['Paradeisos', 'ea', 'reg'], ['Zwei Dörfer', 'cdp', 'uc'],
+    ['Grenzgebiet', 'llp', 'uc'], ['Xarvaii', 'cdp', 'reg'], ['Bambu', 'llp', 'ea'], ['Aronia', 'llp', 'ea'],
+    ['Haradia', 'llp', 'uc'], ['Bahsin', 'llp', 'ea']
   ];
   var EAST = { 'Grasig': 1, 'Stadtrand': 1, 'Etaiga': 1, 'Zufällig': 1, 'Akazie': 1, 'Ezvill': 1, 'Desierto Oriente': 1, 'Zwei Dörfer': 1, 'Grenzgebiet': 1, 'Xarvaii': 1 };
   var ROMAN = ['I', 'II', 'III'];

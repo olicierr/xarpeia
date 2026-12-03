@@ -11,7 +11,7 @@
 <script>
 var LANG='en';try{var sl=localStorage.getItem('nicolatia-lang');if(sl==='ru'||sl==='en')LANG=sl;else if((navigator.language||'').slice(0,2)==='ru')LANG='ru'}catch(e){}
 function T(ru,en){return LANG==='ru'?ru:en}
-var MO_EN=['Ixarius','Savrius','Caspius','Helius','Nerius','Kiomus','Epta','Exsilius','Ennia','Deka','Endeka','Dodeka'],MO_RU=['Иксарь','Саврий','Каспий','Хелий','Нерий','Киом','Эпта','Эксилий','Эния','Дека','Эндека','Додека'];
+var MO_EN=['Ixarius','Zavrius','Caspius','Helius','Nerius','Kiomus','Epta','Exsilius','Ennia','Deka','Endeka','Dodeka'],MO_RU=['Иксарь','Саврий','Каспий','Хелий','Нерий','Киом','Эпта','Эксилий','Эния','Дека','Эндека','Додека'];
 var DY_EN=['Sunday','Monday','Stasday','Wawsday','Winsday','Fyrday','Erday'],DY_RU=['Первник','Вторник','Третник','Четверг','Пятница','Шестник','Седмик'];
 function now(){var q=location.search.match(/now=(\d{12})/);if(q){var s=q[1];return new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12))}return new Date()}
 function pad(n){return n<10?'0'+n:n}
@@ -134,7 +134,7 @@ function home(){return '<div class="welcome">'+flag(300)+'<div><h1>'+T('Нико
  '<h2 class="sub">'+T('Папки','Folders')+'</h2><div class="icons">'+P.map(function(p){return '<a class="icon" href="#/'+p.id+'">'+bigF()+'<b>'+nm(p)+'</b><span>'+T(p.dru,p.den)+'</span></a>'}).join('')+'</div>'+
  '<h2 class="sub">'+T('Справка','Reference')+'</h2>'+
  '<dl class="kv"><dt>'+T('Название','Native name')+'</dt><dd>Николатия (Nikolatiya)</dd><dt>'+T('Язык','Language')+'</dt><dd>'+T('Русский','Russian')+'</dd><dt>'+T('Столица','Capital')+'</dt><dd>'+T('Николатск','Nikolatsk')+'</dd><dt>'+T('Строй','Government')+'</dt><dd>'+T('Конституционно-самодержавная монархия (позднереформаторская) под дарованной конституцией','Constitutional-autocratic monarchy (late-reformist) under an octroyed constitution')+'</dd><dt>'+T('Глава','Head of state')+'</dt><dd>'+T('Царь Александр IV, он же глава правительства','Tsar Aleksandr IV, also head of government')+'</dd><dt>'+T('Ежедневное правление','Day to day')+'</dt><dd>'+T('Председатель Совета министров','Chairman of the Council of Ministers')+'</dd><dt>'+T('Законодательная власть','Legislature')+'</dt><dd>'+T('Двухпалатная: Государственный совет и Государственная дума','Bicameral: the State Council and the State Duma')+'</dd><dt>'+T('Династия','Dynasty')+'</dt><dd>'+T('Дом Николая, основан c. 370 PAX','House of Nicholas, founded c. 370 PAX')+'</dd><dt>'+T('Церковь','Church')+'</dt><dd>'+T('Установленная, под главенством Царя; не теократия','Established, under the Tsar’s headship; not a theocracy')+'</dd><dt>'+T('Содружество','Commonwealth')+'</dt><dd>'+T('Соседнее независимое государство, вне Содружества','A neighbouring, independent state, outside the Commonwealth')+'</dd></dl>'+
- '<p class="cred">'+T('Тексты публикуются по-русски и по-английски (латревийский английский).','Texts are published in Russian and in Latrevian English.')+'</p>'}
+ '<p class="cred">'+T('Тексты публикуются по-русски и на эримейском.','Texts are published in Russian and in Erimean.')+'</p>'}
 function idx(){return curP?P.indexOf(curP):-1}
 function pager(){var i=idx(),a=i>0?'<a class="btn" href="#/'+SL[i-1]+'">« '+nm(P[i-1])+'</a>':'',b=i<P.length-1?'<a class="btn" href="#/'+SL[i+1]+'">'+nm(P[i+1])+' »</a>':'';return '<div class="pager"><a class="btn" href="#/">'+T('Главная','Home')+'</a>'+a+b+'</div>'}
 function page(p){return '<h1>'+nm(p)+'</h1><p class="dsc">'+T(p.dru,p.den)+'</p>'+p.f()+pager()}
