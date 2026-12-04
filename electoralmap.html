@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kosmos Map Simulator — 164 AAX</title>
+<style>
+:root{--bg:#cfc9b8;--face:#e6e1d1;--fg:#1d1b16;--dim:#5f5a4d;--link:#0a3f80;--vis:#5a2d86;--tb1:#1a5aa8;--tb2:#082f66;--tbt:#fff;--rule:#d99a00;--bl:#fff;--bs:#6f6a5b;--field:#fff;--logo:#0a3f80;--logo2:#d99a00;--hl:#0a3f80;--hlt:#fff;--ledbg:#fff7d0;
+--sea:#a9bcc2;--neut:#cdc7b4;--dimT:#d8d2bf;--edge:#e6e1d1;--selc:#111;--flipc:#c00000;--ostg:#e8c35a;--ostl:#8a5d00;--halo:#e6e1d1;--tx:#1d1b16;--up:#1b7f3b;--dn:#b03a2e}
+:root[data-theme=dark]{--bg:#0d0b07;--face:#14100a;--fg:#ffb000;--dim:#a87400;--link:#ffd36a;--vis:#d9a1ff;--tb1:#ffb000;--tb2:#c98900;--tbt:#000;--rule:#ffb000;--bl:#4a3a14;--bs:#000;--field:#050402;--logo:#ffd36a;--logo2:#7a5200;--hl:#ffb000;--hlt:#000;--ledbg:#241c08;
+--sea:#050402;--neut:#2b2312;--dimT:#1d170c;--edge:#0d0b07;--selc:#ffd36a;--flipc:#ff5a3c;--ostg:#ffb000;--ostl:#ffb000;--halo:#0d0b07;--tx:#ffd36a;--up:#7fd45a;--dn:#ff7a5c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0b07;--face:#14100a;--fg:#ffb000;--dim:#a87400;--link:#ffd36a;--vis:#d9a1ff;--tb1:#ffb000;--tb2:#c98900;--tbt:#000;--rule:#ffb000;--bl:#4a3a14;--bs:#000;--field:#050402;--logo:#ffd36a;--logo2:#7a5200;--hl:#ffb000;--hlt:#000;--ledbg:#241c08;
+--sea:#050402;--neut:#2b2312;--dimT:#1d170c;--edge:#0d0b07;--selc:#ffd36a;--flipc:#ff5a3c;--ostg:#ffb000;--ostl:#ffb000;--halo:#0d0b07;--tx:#ffd36a;--up:#7fd45a;--dn:#ff7a5c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 "Courier New",ui-monospace,monospace;display:flex;flex-direction:column;min-height:100vh}
+a{color:var(--link)}
+.bar{background:linear-gradient(var(--tb1),var(--tb2));color:var(--tbt);border-bottom:3px solid var(--rule);padding:3px 12px;display:flex;justify-content:space-between;font-weight:bold;text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+.bar button{font:inherit;background:none;border:0;color:inherit;cursor:pointer;text-transform:uppercase}
+.wrap{max-width:1500px;width:100%;margin:0 auto;padding:10px 12px;flex:1}
+.ban{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:4px 0 10px}
+.logo{font:900 30px/1 "Courier New",monospace;letter-spacing:.25em;color:var(--logo);text-shadow:2px 2px 0 var(--logo2);white-space:nowrap}
+.srch{flex:1;min-width:260px}.srch form{display:flex;gap:6px}
+.srch input,.fld{font:14px "Courier New",monospace;padding:4px 8px;background:var(--field);color:var(--fg);border:2px solid;border-color:var(--bs) var(--bl) var(--bl) var(--bs);min-width:0}
+.srch input{flex:1;font-size:15px}
+.btn,button.b,.tabs button{font:bold 12.5px "Courier New",monospace;padding:3px 11px;background:var(--face);color:var(--fg);border:2px solid;border-color:var(--bl) var(--bs) var(--bs) var(--bl);outline:1px solid #000;cursor:pointer;text-transform:uppercase}
+.btn:active,.tabs button:active{border-color:var(--bs) var(--bl) var(--bl) var(--bs)}
+.btn:disabled{opacity:.45;cursor:default}
+.tabs button[aria-pressed=true]{background:var(--hl);color:var(--hlt)}
+.srch small{display:block;margin-top:4px;color:var(--dim)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.tabs .sp{flex:1}
+select{font:13px "Courier New",monospace;padding:3px 5px;background:var(--field);color:var(--fg);border:2px solid;border-color:var(--bs) var(--bl) var(--bl) var(--bs);max-width:100%}
+.win{background:var(--face);border:2px solid;border-color:var(--bl) var(--bs) var(--bs) var(--bl);outline:1px solid #000;margin-bottom:12px}
+.win>h2{margin:0;background:linear-gradient(var(--tb1),var(--tb2));color:var(--tbt);font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-bottom:3px solid var(--rule);display:flex;justify-content:space-between;gap:8px;border-width:1px 1px 3px}
+.win>h2 small{font-weight:normal;letter-spacing:.04em;opacity:.9}
+.pad{padding:8px 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:12px;align-items:start}
+.side{min-width:0}
+@media(max-width:960px){.grid{display:block}}
+.opts{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:7px 10px;border-bottom:1px dashed var(--dim)}
+.opts label.o{display:inline-flex;gap:5px;align-items:center;font-size:12.5px}
+.opts .grp{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.opts .grp>span{color:var(--dim);font-size:12px;text-transform:uppercase}
+.mapw,.legend{--sea:#a9bcc2;--neut:#cdc7b4;--dimT:#d8d2bf;--edge:#e6e1d1;--selc:#111;--flipc:#c00000;--ostg:#e8c35a;--ostl:#8a5d00;--halo:#e6e1d1;--tx:#1d1b16}
+.mapw{position:relative;margin:6px;background:#000;padding:3px;border:2px solid;border-color:var(--bs) var(--bl) var(--bl) var(--bs)}
+svg#map{width:100%;height:auto;max-height:78vh;display:block}
+.sea{fill:var(--sea)}
+.neut{fill:var(--neut);stroke:var(--edge);stroke-width:1.6}
+.tile{cursor:pointer;outline:none}
+.tile path{stroke:var(--edge);stroke-width:1.8;stroke-linejoin:round}
+.tile.ost path{stroke:var(--ostl);stroke-width:3.2}
+.tile.flipd path{stroke:var(--flipc);stroke-width:5}
+.tile.sel path,.tile:focus path{stroke:var(--selc);stroke-width:5.5}
+.tile:hover path{stroke:var(--selc);stroke-width:3.5}
+.ohalo{fill:none;stroke:var(--ostg);stroke-width:16;stroke-linejoin:round;opacity:.65}
+.tt{font:700 19px Tahoma,Verdana,sans-serif;fill:var(--tx);paint-order:stroke;stroke:var(--halo);stroke-width:5px;stroke-linejoin:round}
+.ts{font:600 16px Tahoma,Verdana,sans-serif;fill:var(--tx);paint-order:stroke;stroke:var(--halo);stroke-width:4.5px;stroke-linejoin:round}
+.reg{font:700 24px "Courier New",monospace;fill:var(--dim);letter-spacing:3px}
+.regO{font:700 24px "Courier New",monospace;fill:var(--ostl);letter-spacing:3px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;padding:2px 10px 4px}
+.sw{display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px;border:1px solid #000}
+.mapnote{font-size:12px;color:var(--dim);padding:0 10px 8px}
+.bars{display:flex;height:22px;position:relative;margin:4px 0;border:1px solid var(--bs);background:var(--field)}
+.bars div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;min-width:0;overflow:hidden;text-shadow:0 0 2px #000}
+.maj{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:2px 4px;text-align:right;border-bottom:1px dashed var(--dim)}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--dim);font-weight:700;text-transform:uppercase;font-size:11.5px}
+.up{color:var(--up)}.dn{color:var(--dn)}.z{color:var(--dim)}
+.sl{display:grid;grid-template-columns:118px 1fr 52px;gap:6px;align-items:center;margin:2px 0;font-size:12.5px}
+.sl input{width:100%;accent-color:var(--hl)}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+details{margin:6px 0;border-top:1px dashed var(--dim);padding-top:4px}
+summary{cursor:pointer;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.note{font-size:12.5px;color:var(--dim);margin:3px 0}
+.pill{display:inline-block;border:1px solid var(--rule);color:var(--rule);padding:0 7px;font-size:11.5px;font-weight:700;text-transform:uppercase}
+html:root:root:not([data-theme=dark]) .pill{color:#8a5a00;border-color:#8a5a00}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0}
+.big{font-size:18px;font-weight:700}
+.hd{margin:10px 0 3px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--rule);padding-bottom:1px}
+.hd:first-child{margin-top:0}
+ul.l{list-style:none;margin:0;padding:0}
+ul.l li{padding:1px 4px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+ul.l li:hover{background:var(--hl);color:var(--hlt)}
+ul.l li span{color:var(--dim);font-size:12.5px}
+ul.l li:hover span{color:var(--hlt)}
+textarea.fld{width:100%;height:56px;resize:vertical;font-size:11.5px}
+.stat{background:linear-gradient(var(--tb1),var(--tb2));color:var(--tbt);border-top:3px solid var(--rule);padding:2px 12px;font-size:13px;display:flex;justify-content:space-between;gap:10px;border-width:1px 0 3px;border-top-width:3px}
+.stat span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cur:after{content:"_";animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@media(max-width:600px){.bar{font-size:10px;padding:2px 8px;white-space:nowrap;overflow:hidden}.wrap{padding:6px 8px}.logo{font-size:19px;letter-spacing:.14em}.srch small{display:none}.stat{flex-direction:column;gap:2px;font-size:11px}.sl{grid-template-columns:96px 1fr 46px}}
+html:root:root body,html:root:root body *:not(.logo):not(.bar):not(.bar *):not(.stat):not(.stat *):not(svg *):not(.btn):not(select):not(.fld):not(.tabs *){font-family:Tahoma,Verdana,"DejaVu Sans",sans-serif}
+html:root:root body{font-size:14px;line-height:1.45}
+html:root:root .win>h2,html:root:root .hd,html:root:root summary,html:root:root th{font-family:"Courier New",monospace}
+
+/* ---- accessibility & readability ---- */
+.skip{position:absolute;left:-999px;top:0;background:#fff;color:#000;padding:6px 10px;z-index:99;font-weight:700}.skip:focus{left:8px;top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid #ff8c00!important;outline-offset:2px}
+.tile:focus-visible path{stroke:#ff8c00;stroke-width:7}
+.wrap{zoom:var(--zoom,1)}
+.btn,button.b,.tabs button{font-size:14px;padding:6px 12px;min-height:34px;text-transform:none}
+select{font-size:14px;padding:5px 6px;min-height:34px}
+.srch input,.fld{font-size:15px;padding:6px 8px;min-height:34px}
+.opts label.o,label.chk{font-size:14px;min-height:28px}
+.opts .grp>span{font-size:13px}
+.legend{font-size:14px}.sw{width:14px;height:14px}
+.mapnote,.note{font-size:14px}
+th{font-size:13px;text-transform:none}
+table{font-size:14px}td,th{padding:4px 5px}
+.sl{grid-template-columns:130px 1fr 58px 30px;font-size:14px;margin:4px 0}
+.sl input{height:22px}
+.sl .rs{font:700 15px/1 sans-serif;padding:2px 0;min-height:26px;background:var(--face);color:var(--fg);border:1px solid var(--bs);cursor:pointer}
+summary{font-size:14px;text-transform:none;padding:3px 0}
+.hd{font-size:14px;text-transform:none}
+.win>h2{font-size:14px}
+.stat{font-size:14px}
+.help summary{font-size:15px}
+.help ol{margin:4px 0 4px 20px;padding:0}.help li{margin:3px 0;font-size:14px}
+.help dt{font-weight:700;margin-top:6px}.help dd{margin:0 0 0 12px}
+.what{padding:6px 10px;font-size:15px;font-weight:600;border-bottom:1px dashed var(--dim)}
+.ctl{display:inline-flex;gap:4px;align-items:center}
+html[data-hc=on]{--dim:var(--fg);--bl:var(--fg);--bs:var(--fg)}
+html[data-hc=on] .tile path{stroke-width:2.6}
+html[data-hc=on] .note,html[data-hc=on] .mapnote{color:var(--fg)}
+@media(prefers-reduced-motion:reduce){.cur:after{animation:none}}
+@media(max-width:600px){.sl{grid-template-columns:100px 1fr 52px 30px}}
+.about{margin:8px 0}
+.tabswin{position:sticky;top:6px}
+.headline{padding:8px 10px;font-weight:700;font-size:15px;border-bottom:2px solid var(--rule);background:var(--face)}
+.tabbar{display:flex;flex-wrap:wrap;background:linear-gradient(var(--tb1),var(--tb2));border-bottom:3px solid var(--rule)}
+.tabbar button{flex:1 1 auto;font:700 14px Tahoma,Verdana,sans-serif;background:transparent;color:var(--tbt);border:0;border-bottom:4px solid transparent;padding:9px 8px;cursor:pointer;min-height:40px}
+.tabbar button[aria-selected=true]{background:var(--face);color:var(--fg);border-bottom-color:var(--hl)}
+.tabbar button:hover{filter:brightness(1.15)}
+.tp[hidden]{display:none}
+.tp{max-height:calc(100vh - 150px);overflow:auto}
+@media(max-width:960px){.tabswin{position:static}.tp{max-height:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<div class="bar"><span>MeridianOS 4 &middot; Datagraph Electoral Map</span><span class="ctl"><button id="tsm" type="button" aria-label="Smaller text" title="Smaller text">A&minus;</button><button id="tlg" type="button" aria-label="Larger text" title="Larger text">A+</button><button id="hc" type="button" aria-pressed="false" title="High contrast">[Contrast]</button><button id="t" type="button" title="Switch light / dark page theme">[Theme]</button></span></div>
+<div class="wrap" id="wrap">
+
+<div id="sr" class="sr" role="status" aria-live="polite"></div>
+<div class="ban"><span class="logo">ELECTORAL MAP!</span>
+<div class="srch"><form id="findF"><input id="q" list="tl" placeholder="Find a State or territory" aria-label="Find a State or territory" autocomplete="off"><datalist id="tl"></datalist><button class="btn" type="submit">Find</button></form>
+<small>Latrevian States and Solarian territories &middot; draft model, not canon, not for the Chronicle</small></div></div>
+<div class="tabs">
+<span id="modeTabs" style="display:contents"></span>
+<select id="chamberSel" aria-label="Chamber"></select>
+<select id="presetSel" aria-label="Preset"></select>
+<button class="btn" id="undoB" type="button" title="Undo the last change">&larr; Undo</button><button class="btn" id="redoB" type="button" title="Redo">Redo &rarr;</button>
+<span class="sp"></span>
+<button class="btn" id="helpB" type="button" title="Open the how-to guide at the bottom of the page">How to use</button>
+<button class="btn" id="rndB" type="button" title="Apply small random changes to see what happens">Random swing</button>
+</div>
+<div class="grid"><div>
+<div class="win"><h2>Map of the Commonwealth <small id="mapTitle"></small></h2>
+<div class="what" id="what"></div>
+<div class="opts" id="opts"></div>
+<div class="mapw"><svg id="map" viewBox="10 520 1930 1140" role="img" aria-label="Map of the Commonwealth States and territories"></svg></div>
+<div class="legend" id="legend"></div><div class="mapnote" id="mapNote"></div></div>
+
+</div><div class="side">
+<div class="win tabswin">
+<div class="headline" id="headline" role="status" aria-live="polite"></div>
+<div class="tabbar" role="tablist" aria-label="Panels">
+<button type="button" role="tab" id="tb-res" data-tab="res" aria-controls="tp-res">Result</button>
+<button type="button" role="tab" id="tb-state" data-tab="state" aria-controls="tp-state">State</button>
+<button type="button" role="tab" id="tb-adj" data-tab="adj" aria-controls="tp-adj">Adjust</button>
+<button type="button" role="tab" id="tb-cands" data-tab="cands" aria-controls="tp-cands">Candidates</button>
+<button type="button" role="tab" id="tb-ana" data-tab="ana" aria-controls="tp-ana">Analysis</button>
+<button type="button" role="tab" id="tb-share" data-tab="share" aria-controls="tp-share">Share</button>
+</div>
+<div class="tp pad" id="tp-res" role="tabpanel" aria-labelledby="tb-res"><div class="note" id="resSub"></div><div id="results"></div></div>
+<div class="tp pad" id="tp-state" role="tabpanel" aria-labelledby="tb-state" hidden><div class="note">Click a State on the map. Shift-click selects several.</div><div id="tileCard"></div></div>
+<div class="tp pad" id="tp-adj" role="tabpanel" aria-labelledby="tb-adj" hidden><div id="controls"></div></div>
+<div class="tp pad" id="tp-cands" role="tabpanel" aria-labelledby="tb-cands" hidden><div id="cands"></div></div>
+<div class="tp pad" id="tp-ana" role="tabpanel" aria-labelledby="tb-ana" hidden><div id="finder"></div><div id="lists"></div></div>
+<div class="tp pad" id="tp-share" role="tabpanel" aria-labelledby="tb-share" hidden><div id="share"></div></div>
+</div>
+</div></div>
+<details class="win help" id="help"><summary>How to use this simulator (click to open)</summary><div class="pad"><ol><li><b>Pick what to look at.</b> Choose <em>Legislatures</em> (pick a chamber) or <em>Presidential</em>, then pick a scenario from the list at the top, such as the 164 AAX election as it was held.</li><li><b>Click a State on the map</b> (or use Tab and Enter). The <em>State</em> tab shows its seats or votes. Hold Shift to select several.</li><li><b>Use the tabs</b> beside the map: <em>Result</em>, <em>State</em>, <em>Adjust</em>, <em>Candidates</em> (presidential only), <em>Analysis</em> and <em>Share</em>. On the <em>Adjust</em> tab, move the sliders to nudge a party or candidate up or down everywhere. Press the &#8634; button beside a slider to put it back.</li><li><b>Read the result</b> in the Result box. The map colours update at once; the <em>Colour by</em> menu changes what the colours mean.</li><li><b>Undo</b> any change, or save the scenario with a code at the bottom.</li></ol><dl><dt>Seats and majority</dt><dd>A party needs more than half the seats of a chamber to control it. The thin line on each bar marks the majority.</dd><dt>Swing</dt><dd>A change in a party&rsquo;s or candidate&rsquo;s share of the vote compared with the starting scenario.</dd><dt>Pull (Presidential)</dt><dd>How strongly a candidate attracts each party&rsquo;s voters, from &minus;1 (repels) to +1 (draws).</dd><dt>Runoff</dt><dd>If nobody wins more than half the votes, the top two candidates face each other in a second round.</dd><dt>Party history</dt><dd>Older elections use only the parties that existed then. The Labour and Land Party dates from the end of the Pax Xarpeia; UC Reform and the Loyalists arose under Latreus. Later parties are folded into their forerunners.</dd><dt>Draft</dt><dd>All of this is a working model for the Kosmos project, not canon.</dd></dl></div></details>
+</div>
+<div class="stat"><span id="s" class="cur" role="status">Select a State or territory on the map</span><span>Kept by the Kosmos Datagraph Council</span></div>
+<script>
+const DATA={"lh": {"Erimos": {"seats": 35, "mix": {"Labour": 2, "Agrarian": 1, "Student": 2, "SPP": 9, "CDP-A": 6, "CDP-B": 6, "UCR": 3, "UCOO": 2, "Loyalist": 1, "EA": 2, "Regional": 1}}, "Lancia": {"seats": 15, "mix": {"Labour": 1, "Agrarian": 1, "Student": 1, "SPP": 2, "CDP-A": 2, "CDP-B": 2, "UCR": 1, "UCOO": 2, "Loyalist": 1, "EA": 1, "Regional": 1}}, "Northern Commonwealth": {"seats": 17, "mix": {"Labour": 1, "Agrarian": 1, "Student": 0, "SPP": 1, "CDP-A": 1, "CDP-B": 2, "UCR": 4, "UCOO": 2, "Loyalist": 1, "EA": 2, "Regional": 2}}, "Las Matthias": {"seats": 30, "mix": {"Labour": 2, "Agrarian": 2, "Student": 3, "SPP": 4, "CDP-A": 5, "CDP-B": 4, "UCR": 3, "UCOO": 2, "Loyalist": 1, "EA": 2, "Regional": 2}}, "Heliosberg": {"seats": 9, "mix": {"Labour": 1, "Agrarian": 1, "Student": 1, "SPP": 1, "CDP-A": 1, "CDP-B": 2, "UCR": 0, "UCOO": 0, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Baybay": {"seats": 13, "mix": {"Labour": 2, "Agrarian": 1, "Student": 1, "SPP": 1, "CDP-A": 1, "CDP-B": 2, "UCR": 2, "UCOO": 1, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Duaterre": {"seats": 11, "mix": {"Labour": 0, "Agrarian": 2, "Student": 0, "SPP": 1, "CDP-A": 1, "CDP-B": 1, "UCR": 1, "UCOO": 2, "Loyalist": 1, "EA": 1, "Regional": 1}}, "Alexagrad": {"seats": 9, "mix": {"Labour": 1, "Agrarian": 1, "Student": 1, "SPP": 1, "CDP-A": 1, "CDP-B": 1, "UCR": 1, "UCOO": 0, "Loyalist": 0, "EA": 1, "Regional": 1}}, "New Latrei": {"seats": 4, "mix": {"Labour": 0, "Agrarian": 1, "Student": 0, "SPP": 0, "CDP-A": 1, "CDP-B": 0, "UCR": 1, "UCOO": 0, "Loyalist": 0, "EA": 0, "Regional": 1}}, "New Solaris": {"seats": 7, "mix": {"Labour": 0, "Agrarian": 0, "Student": 1, "SPP": 1, "CDP-A": 1, "CDP-B": 1, "UCR": 1, "UCOO": 0, "Loyalist": 0, "EA": 1, "Regional": 1}}, "New Erimos": {"seats": 6, "mix": {"Labour": 1, "Agrarian": 0, "Student": 1, "SPP": 1, "CDP-A": 1, "CDP-B": 1, "UCR": 1, "UCOO": 0, "Loyalist": 0, "EA": 0, "Regional": 0}}, "Grasig": {"seats": 6, "mix": {"Labour": 0, "Agrarian": 0, "Student": 0, "SPP": 1, "CDP-A": 0, "CDP-B": 1, "UCR": 0, "UCOO": 1, "Loyalist": 0, "EA": 2, "Regional": 1}}, "Stadtrand": {"seats": 6, "mix": {"Labour": 0, "Agrarian": 1, "Student": 0, "SPP": 0, "CDP-A": 1, "CDP-B": 0, "UCR": 1, "UCOO": 1, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Etaiga": {"seats": 6, "mix": {"Labour": 0, "Agrarian": 0, "Student": 0, "SPP": 1, "CDP-A": 0, "CDP-B": 1, "UCR": 0, "UCOO": 1, "Loyalist": 0, "EA": 2, "Regional": 1}}, "Zufallig": {"seats": 6, "mix": {"Labour": 0, "Agrarian": 0, "Student": 0, "SPP": 0, "CDP-A": 1, "CDP-B": 1, "UCR": 1, "UCOO": 1, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Akazie": {"seats": 6, "mix": {"Labour": 0, "Agrarian": 1, "Student": 0, "SPP": 0, "CDP-A": 1, "CDP-B": 0, "UCR": 1, "UCOO": 1, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Ezvill": {"seats": 5, "mix": {"Labour": 0, "Agrarian": 1, "Student": 0, "SPP": 0, "CDP-A": 1, "CDP-B": 0, "UCR": 0, "UCOO": 1, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Desierto Oriente": {"seats": 4, "mix": {"Labour": 0, "Agrarian": 0, "Student": 0, "SPP": 1, "CDP-A": 0, "CDP-B": 1, "UCR": 0, "UCOO": 0, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Zwei Dorfer": {"seats": 5, "mix": {"Labour": 0, "Agrarian": 0, "Student": 0, "SPP": 0, "CDP-A": 1, "CDP-B": 1, "UCR": 0, "UCOO": 1, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Grenzgebiet": {"seats": 4, "mix": {"Labour": 0, "Agrarian": 1, "Student": 0, "SPP": 0, "CDP-A": 0, "CDP-B": 0, "UCR": 0, "UCOO": 1, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Xarvaii": {"seats": 9, "mix": {"Labour": 1, "Agrarian": 1, "Student": 0, "SPP": 1, "CDP-A": 1, "CDP-B": 1, "UCR": 0, "UCOO": 1, "Loyalist": 0, "EA": 2, "Regional": 1}}, "Paradeisos": {"seats": 6, "mix": {"Labour": 1, "Agrarian": 0, "Student": 0, "SPP": 1, "CDP-A": 1, "CDP-B": 1, "UCR": 0, "UCOO": 0, "Loyalist": 0, "EA": 1, "Regional": 1}}, "Bambu": {"seats": 4, "mix": {"Labour": 0, "Agrarian": 1, "Student": 1, "SPP": 0, "CDP-A": 1, "CDP-B": 0, "UCR": 0, "UCOO": 0, "Loyalist": 0, "EA": 1, "Regional": 0}}, "Aronia": {"seats": 6, "mix": {"Labour": 0, "Agrarian": 1, "Student": 0, "SPP": 1, "CDP-A": 1, "CDP-B": 1, "UCR": 1, "UCOO": 0, "Loyalist": 0, "EA": 1, "Regional": 0}}, "Haradia": {"seats": 5, "mix": {"Labour": 1, "Agrarian": 1, "Student": 0, "SPP": 0, "CDP-A": 0, "CDP-B": 1, "UCR": 1, "UCOO": 0, "Loyalist": 0, "EA": 0, "Regional": 1}}, "Bahsin": {"seats": 6, "mix": {"Labour": 0, "Agrarian": 1, "Student": 0, "SPP": 1, "CDP-A": 1, "CDP-B": 1, "UCR": 1, "UCOO": 0, "Loyalist": 0, "EA": 1, "Regional": 0}}}, "an": {"Solaria": {"seats": 55, "mix": {"Trav": 7, "Front": 3, "PR": 13, "Conc": 8, "ConcL": 12, "UR": 12}}, "Lesser Solaria": {"seats": 23, "mix": {"Trav": 6, "Front": 2, "PR": 5, "Conc": 4, "ConcL": 4, "UR": 2}}, "Selena": {"seats": 13, "mix": {"Trav": 3, "Front": 3, "PR": 2, "Conc": 3, "ConcL": 1, "UR": 1}}, "Nord Cassane": {"seats": 15, "mix": {"Trav": 2, "Front": 3, "PR": 2, "Conc": 3, "ConcL": 1, "UR": 4}}, "Sud Cassane": {"seats": 15, "mix": {"Trav": 2, "Front": 2, "PR": 3, "Conc": 4, "ConcL": 1, "UR": 3}}, "Mycélium": {"seats": 6, "mix": {"Trav": 2, "Front": 1, "PR": 1, "Conc": 1, "ConcL": 1, "UR": 0}}, "Neu Solaria": {"seats": 13, "mix": {"Trav": 3, "Front": 1, "PR": 2, "Conc": 4, "ConcL": 2, "UR": 1}}, "Verrecôte": {"seats": 21, "mix": {"Trav": 2, "Front": 5, "PR": 3, "Conc": 5, "ConcL": 2, "UR": 4}}, "Clement": {"seats": 19, "mix": {"Trav": 5, "Front": 1, "PR": 4, "Conc": 6, "ConcL": 2, "UR": 1}}}, "ls": {"Erimos": ["SPP", "CDP-A"], "Lancia": ["Loyalist", "UCOO"], "Northern Commonwealth": ["CDP-B", "UCR"], "Las Matthias": ["Student", "CDP-A"], "Heliosberg": ["Agrarian", "CDP-B"], "Baybay": ["Labour", "UCR"], "Duaterre": ["Agrarian", "UCOO"], "Alexagrad": ["Student", "Agrarian"], "New Latrei": ["Regional", "CDP-A"], "New Solaris": ["Regional", "SPP"], "New Erimos": ["SPP", "Regional"], "Haradia": ["Agrarian", "Regional"], "Bahsin": ["Agrarian", "UCR"], "Aronia": ["CDP-B", "EA"], "Bambu": ["EA", "CDP-A"], "Paradeisos": ["SPP", "CDP-A"], "Stadtrand": ["CDP-A", "UCR"], "Grasig": ["EA", "SPP"], "Ezvill": ["CDP-A", "Regional"], "Akazie": ["Regional", "UCOO"], "Etaiga": ["SPP", "EA"], "Desierto Oriente": ["EA", "CDP-B"], "Zufallig": ["CDP-B", "UCR"], "Grenzgebiet": ["EA", "UCOO"], "Xarvaii": ["Labour", "EA"], "Zwei Dorfer": ["Labour", "CDP-B"]}, "si": {"Solaria": ["UR", "Conc", "ConcL"], "Lesser Solaria": ["Conc", "UR", "PR"], "Selena": ["Conc", "Trav", "PR"], "Nord Cassane": ["Front", "Trav", "UR"], "Sud Cassane": ["Front", "PR", "Conc"], "Mycélium": ["Trav", "PR", "ConcL"], "Neu Solaria": ["Trav", "Conc", "ConcL"], "Verrecôte": ["Front", "UR", "Conc"], "Clement": ["Front", "Trav", "PR"]}, "sec": {"Labour": 4, "Agrarian": 6, "Student": 4, "SPP": 8, "CDP-A": 8, "CDP-B": 8, "UCR": 5, "UCOO": 5, "Loyalist": 1, "EA": 6, "Regional": 5}, "base": {"house": {"Labour": 18, "Agrarian": 26, "Student": 16, "SPP": 37, "CDP-A": 39, "CDP-B": 40, "UCR": 29, "UCOO": 25, "Loyalist": 6, "EA": 35, "Regional": 29}, "cl": {"Labour": 13, "Agrarian": 19, "Student": 12, "SPP": 27, "CDP-A": 29, "CDP-B": 30, "UCR": 23, "UCOO": 18, "Loyalist": 5, "EA": 27, "Regional": 22}, "an": {"Trav": 32, "Front": 21, "PR": 35, "Conc": 38, "ConcL": 26, "UR": 28}, "cs": {"Trav": 13, "Front": 9, "PR": 14, "Conc": 14, "ConcL": 12, "UR": 13}}};
+const GEO={"Erimos": {"d": "M1107,1092L1107,1095L1108,1096L1112,1096L1114,1094L1114,1091L1108,1091ZM1058,993L1058,995L1060,996L1060,1000L1065,1000L1065,995L1063,995L1062,993ZM1162,853L1160,853L1153,862L1143,862L1142,866L1127,874L1120,874L1120,885L1122,888L1129,889L1129,895L1119,896L1118,893L1116,893L1114,899L1107,902L1106,909L1087,909L1078,913L1077,917L1070,922L1067,935L1060,939L1058,949L1053,952L1059,964L1058,974L1062,976L1064,985L1067,985L1074,993L1073,1002L1068,1003L1075,1013L1075,1020L1072,1021L1071,1024L1078,1022L1085,1023L1084,1032L1074,1039L1075,1042L1083,1044L1083,1050L1077,1051L1077,1059L1079,1059L1080,1056L1099,1056L1100,1063L1098,1067L1092,1068L1094,1075L1097,1075L1100,1069L1113,1067L1114,1072L1118,1074L1119,1089L1121,1090L1121,1096L1116,1097L1116,1099L1122,1101L1122,1107L1115,1110L1108,1110L1102,1115L1095,1117L1092,1127L1081,1130L1080,1136L1091,1151L1101,1153L1104,1164L1110,1167L1114,1164L1120,1164L1133,1174L1145,1174L1147,1181L1162,1179L1168,1176L1187,1176L1194,1165L1209,1166L1214,1158L1207,1153L1206,1144L1216,1136L1223,1136L1232,1131L1230,1118L1235,1109L1232,1102L1227,1102L1224,1097L1220,1097L1216,1093L1212,1082L1197,1083L1196,1080L1191,1079L1191,1062L1197,1058L1197,1052L1192,1045L1184,1040L1185,1031L1173,1020L1172,1006L1176,1003L1176,990L1179,988L1177,976L1190,974L1190,970L1185,967L1183,954L1183,916L1181,910L1175,909L1171,902L1162,902L1157,893L1159,878L1162,874Z", "lx": 1122, "ly": 963, "r": 57.28001396647874, "area": 31706, "n": 3}, "Northern Commonwealth": {"d": "M1261,672L1254,673L1253,679L1249,681L1234,680L1231,683L1230,694L1211,694L1208,697L1200,697L1190,704L1184,704L1182,701L1167,696L1167,685L1164,681L1162,668L1156,663L1151,663L1145,671L1136,671L1134,676L1129,676L1129,680L1132,684L1131,697L1120,697L1118,694L1112,696L1114,700L1114,717L1109,733L1099,732L1098,726L1095,724L1089,725L1086,729L1075,729L1073,731L1073,745L1071,749L1072,752L1079,757L1079,764L1073,771L1061,772L1051,792L1037,790L1036,788L1032,790L1032,797L1025,801L1025,806L1021,809L1021,825L1015,829L1015,866L1004,871L1004,877L1002,878L1002,900L995,904L995,917L1003,926L1012,929L1012,939L1017,939L1018,944L1026,944L1030,936L1043,938L1049,947L1057,949L1059,939L1064,937L1067,933L1067,925L1076,917L1079,911L1087,908L1099,908L1103,900L1108,900L1110,895L1115,892L1116,886L1119,885L1121,873L1126,873L1141,865L1143,861L1152,861L1160,852L1170,847L1170,843L1163,842L1163,836L1171,833L1169,817L1172,802L1167,801L1159,794L1159,790L1155,789L1155,782L1160,776L1170,778L1174,774L1180,774L1181,778L1185,781L1189,779L1188,769L1190,768L1190,761L1188,760L1188,752L1186,751L1188,737L1193,736L1200,730L1204,730L1205,727L1212,728L1213,736L1224,738L1223,750L1216,756L1222,766L1225,765L1227,760L1237,760L1237,751L1243,745L1249,745L1250,743L1258,741L1259,722L1255,719L1255,713L1262,710L1264,706L1262,693L1264,678L1261,677Z", "lx": 1105, "ly": 818, "r": 57.688820407423826, "area": 32617, "n": 1}, "Las Matthias": {"d": "M1264,755L1249,755L1245,765L1241,765L1239,768L1231,768L1231,770L1223,776L1223,793L1210,793L1191,805L1188,810L1188,860L1183,861L1178,869L1171,869L1169,863L1166,863L1158,889L1163,899L1172,901L1176,906L1183,908L1185,913L1186,954L1192,949L1207,949L1210,953L1214,953L1215,956L1219,956L1221,959L1247,959L1252,955L1264,953L1264,917L1270,914L1275,908L1281,908L1285,903L1296,904L1300,897L1305,897L1314,892L1317,887L1320,886L1320,881L1316,878L1316,868L1327,866L1331,862L1331,857L1337,855L1338,849L1343,844L1343,841L1339,840L1339,834L1344,827L1343,816L1332,813L1330,810L1320,811L1319,806L1299,805L1295,802L1290,802L1289,797L1276,785L1268,786L1266,790L1259,795L1249,796L1247,798L1236,797L1236,791L1242,786L1244,777L1254,775L1255,768L1265,769L1268,761Z", "lx": 1247, "ly": 857, "r": 59.0592922409336, "area": 21165, "n": 1}, "Stadtrand": {"d": "M1332,880L1329,884L1322,884L1322,887L1319,888L1315,894L1311,894L1307,898L1307,904L1311,908L1318,910L1318,921L1316,925L1310,925L1309,921L1303,917L1303,914L1294,914L1289,911L1289,908L1278,909L1276,913L1272,914L1271,918L1266,918L1266,949L1271,950L1281,958L1285,958L1287,962L1296,964L1298,983L1294,984L1292,988L1292,1001L1296,1005L1313,1008L1323,1003L1334,1002L1338,1003L1345,1011L1350,1011L1354,1009L1359,998L1381,1000L1381,997L1387,993L1392,985L1401,987L1401,983L1396,976L1396,970L1387,970L1383,964L1377,962L1374,949L1380,947L1380,944L1375,938L1375,932L1378,927L1374,924L1374,921L1366,922L1364,927L1357,927L1351,919L1351,910L1354,904L1344,901L1344,896L1339,893L1338,884Z", "lx": 1335, "ly": 960, "r": 40.19950248448356, "area": 10018, "n": 1}, "Grasig": {"d": "M1346,822L1345,828L1340,835L1340,839L1343,840L1343,846L1339,851L1339,857L1334,858L1333,863L1328,868L1319,868L1318,876L1321,876L1325,882L1330,878L1336,878L1340,882L1341,891L1346,893L1348,901L1354,903L1351,916L1359,925L1363,925L1364,919L1375,919L1381,931L1390,928L1391,925L1397,925L1401,937L1414,941L1418,947L1428,944L1431,940L1438,940L1448,951L1455,951L1463,956L1484,956L1485,969L1488,969L1490,972L1496,972L1498,968L1509,969L1510,966L1517,966L1521,969L1521,975L1519,976L1521,981L1524,981L1524,977L1532,969L1536,969L1543,959L1544,940L1534,931L1531,923L1526,923L1525,925L1509,924L1488,916L1483,916L1479,910L1481,898L1488,898L1492,894L1503,891L1506,887L1506,882L1508,880L1516,880L1517,877L1515,873L1504,868L1504,859L1496,858L1498,845L1506,843L1506,839L1517,827L1512,820L1512,810L1500,804L1494,795L1488,794L1485,789L1484,780L1471,776L1454,777L1452,779L1441,777L1440,783L1430,785L1427,797L1418,798L1412,806L1394,806L1386,816L1386,824L1384,827L1378,827L1377,820L1371,820L1370,832L1356,830L1353,824Z", "lx": 1426, "ly": 871, "r": 61.554853586049575, "area": 24762, "n": 1}, "Ezvill": {"d": "M1617,759L1612,756L1604,756L1604,750L1599,752L1594,751L1587,764L1588,766L1594,764L1599,765L1601,763L1613,764ZM1593,721L1573,721L1570,725L1565,727L1563,731L1554,732L1545,742L1529,743L1510,737L1502,744L1493,744L1492,741L1489,740L1486,744L1478,746L1479,759L1474,762L1474,767L1470,768L1474,777L1486,780L1486,788L1491,794L1508,799L1511,806L1517,810L1517,824L1521,827L1521,841L1513,842L1507,840L1506,845L1500,846L1499,856L1505,857L1507,866L1518,873L1518,880L1507,882L1507,887L1503,892L1493,895L1486,902L1482,902L1479,907L1483,911L1500,917L1501,920L1509,923L1515,923L1517,925L1532,923L1536,931L1546,938L1545,962L1551,962L1557,968L1563,965L1566,943L1568,941L1582,940L1586,943L1586,947L1590,951L1597,952L1597,949L1603,946L1609,936L1613,934L1613,919L1610,918L1609,913L1599,909L1598,905L1594,902L1594,898L1585,891L1585,885L1589,881L1595,881L1599,894L1605,890L1612,890L1613,901L1617,904L1618,915L1631,917L1634,914L1634,903L1627,898L1625,878L1632,873L1639,873L1640,877L1643,878L1643,875L1647,874L1647,872L1642,869L1644,856L1658,853L1658,848L1654,843L1652,843L1647,853L1636,851L1637,829L1640,825L1625,825L1623,822L1607,824L1604,819L1596,819L1594,816L1594,804L1591,803L1590,796L1586,793L1586,785L1594,782L1592,775L1582,774L1579,768L1562,769L1555,758L1555,750L1561,749L1565,745L1565,740L1568,739L1569,732L1576,732L1581,735L1592,732L1594,728Z", "lx": 1563, "ly": 847, "r": 43.41658669218482, "area": 22909, "n": 2}, "Akazie": {"d": "M1377,934L1381,943L1381,949L1376,950L1376,953L1385,958L1388,962L1388,966L1398,967L1398,973L1405,980L1403,992L1397,992L1394,988L1389,991L1389,995L1386,996L1381,1003L1381,1014L1376,1018L1376,1024L1390,1035L1396,1030L1410,1028L1410,1016L1419,1015L1422,1020L1428,1024L1428,1057L1426,1061L1430,1063L1431,1058L1438,1058L1441,1071L1446,1071L1448,1068L1458,1069L1464,1067L1471,1051L1480,1049L1482,1045L1486,1045L1486,1038L1495,1029L1502,1028L1509,1015L1516,1015L1519,1018L1525,1015L1535,1017L1536,1012L1541,1008L1541,1002L1538,1000L1538,990L1534,987L1534,980L1544,970L1545,966L1542,966L1536,971L1532,971L1528,976L1522,976L1516,967L1510,970L1500,970L1495,975L1493,981L1483,981L1482,970L1479,969L1478,963L1474,962L1474,957L1471,955L1459,956L1455,953L1448,953L1437,941L1430,946L1416,947L1410,941L1402,940L1400,941L1400,950L1392,951L1390,942L1384,934Z", "lx": 1447, "ly": 991, "r": 37.48332962798263, "area": 12314, "n": 1}, "Etaiga": {"d": "M1301,1008L1303,1019L1299,1021L1298,1030L1292,1039L1293,1055L1290,1060L1290,1082L1292,1084L1302,1083L1306,1080L1308,1075L1315,1075L1318,1068L1315,1067L1315,1064L1310,1064L1308,1060L1308,1054L1315,1053L1317,1060L1328,1060L1332,1064L1332,1074L1340,1074L1344,1077L1360,1075L1371,1080L1371,1086L1367,1091L1366,1098L1372,1102L1372,1119L1375,1121L1377,1127L1377,1140L1385,1144L1393,1152L1394,1161L1399,1164L1409,1162L1422,1148L1435,1150L1437,1143L1434,1141L1434,1138L1427,1137L1427,1130L1430,1129L1428,1123L1421,1120L1420,1114L1417,1111L1417,1100L1425,1099L1425,1093L1428,1092L1428,1081L1431,1076L1439,1073L1439,1065L1437,1059L1431,1058L1431,1051L1425,1049L1423,1041L1424,1026L1418,1017L1412,1018L1412,1027L1410,1030L1398,1031L1391,1037L1384,1037L1374,1024L1374,1017L1379,1014L1379,1003L1376,1000L1360,999L1360,1003L1353,1012L1344,1012L1337,1004L1325,1004L1321,1009Z", "lx": 1399, "ly": 1067, "r": 31.78049716414141, "area": 12431, "n": 1}, "Desierto Oriente": {"d": "M1597,954L1590,954L1587,949L1578,943L1570,943L1568,946L1566,966L1561,969L1554,969L1548,965L1546,971L1536,981L1540,987L1539,997L1544,1001L1544,1007L1540,1011L1540,1019L1538,1021L1531,1021L1529,1016L1523,1020L1512,1018L1506,1025L1504,1031L1497,1031L1489,1038L1488,1048L1477,1054L1477,1059L1470,1062L1465,1070L1450,1071L1442,1077L1431,1079L1430,1086L1432,1088L1432,1095L1426,1102L1421,1103L1421,1107L1418,1108L1418,1110L1422,1113L1424,1120L1427,1120L1431,1124L1440,1125L1441,1133L1438,1134L1443,1143L1447,1143L1448,1140L1457,1140L1459,1146L1475,1148L1479,1153L1495,1158L1497,1164L1503,1164L1504,1166L1512,1161L1518,1152L1525,1152L1529,1163L1539,1163L1548,1174L1557,1174L1553,1160L1544,1155L1544,1146L1540,1141L1540,1133L1543,1131L1543,1126L1538,1124L1538,1117L1552,1113L1553,1107L1558,1100L1565,1100L1570,1108L1579,1108L1583,1113L1586,1113L1587,1104L1594,1099L1598,1099L1601,1096L1601,1092L1594,1083L1585,1082L1583,1076L1578,1076L1576,1072L1565,1070L1562,1061L1552,1055L1550,1042L1555,1036L1560,1036L1561,1027L1580,1023L1582,1019L1591,1018L1599,1011L1602,1011L1600,990L1603,983L1601,980L1600,966L1597,963Z", "lx": 1493, "ly": 1106, "r": 46.400431032480725, "area": 18727, "n": 1}, "Zufallig": {"d": "M1364,1079L1360,1077L1344,1079L1339,1076L1329,1076L1328,1066L1322,1065L1322,1077L1317,1081L1306,1082L1300,1086L1291,1085L1285,1087L1283,1107L1280,1109L1280,1114L1267,1125L1257,1126L1252,1130L1235,1132L1230,1136L1217,1138L1206,1146L1206,1149L1216,1157L1214,1169L1204,1172L1204,1175L1200,1179L1202,1188L1206,1191L1213,1191L1215,1196L1231,1205L1230,1214L1233,1218L1232,1230L1234,1238L1248,1237L1251,1234L1261,1234L1262,1237L1270,1238L1272,1236L1281,1236L1283,1231L1289,1231L1293,1238L1301,1238L1303,1240L1320,1238L1320,1234L1326,1231L1325,1219L1328,1213L1336,1208L1339,1202L1343,1201L1343,1192L1350,1191L1354,1194L1359,1193L1364,1182L1370,1180L1371,1176L1379,1170L1380,1163L1377,1162L1377,1156L1384,1154L1386,1146L1376,1141L1375,1127L1370,1119L1370,1102L1365,1099L1367,1084Z", "lx": 1287, "ly": 1176, "r": 55.54277630799526, "area": 19584, "n": 1}, "Grenzgebiet": {"d": "M1408,1261L1408,1266L1412,1269L1413,1272L1423,1271L1423,1270L1425,1269L1425,1267L1422,1265L1422,1261L1414,1261L1412,1259L1410,1259ZM1503,1166L1496,1165L1494,1160L1486,1160L1485,1157L1479,1155L1474,1149L1450,1147L1449,1144L1443,1144L1438,1152L1429,1153L1427,1150L1424,1150L1415,1157L1410,1164L1406,1164L1403,1170L1396,1170L1392,1166L1391,1152L1387,1150L1387,1155L1379,1158L1379,1160L1383,1162L1383,1171L1376,1175L1376,1180L1380,1181L1380,1187L1373,1188L1372,1185L1366,1184L1366,1187L1359,1196L1346,1194L1346,1203L1339,1204L1338,1210L1333,1211L1326,1220L1327,1232L1323,1234L1322,1239L1303,1242L1299,1238L1291,1238L1289,1234L1286,1234L1282,1238L1272,1238L1263,1249L1261,1263L1278,1267L1278,1273L1271,1275L1273,1282L1272,1291L1282,1298L1282,1318L1277,1320L1276,1323L1289,1329L1292,1324L1299,1324L1299,1321L1306,1317L1312,1317L1317,1322L1323,1322L1330,1294L1333,1291L1345,1293L1358,1291L1363,1288L1366,1283L1371,1283L1372,1276L1378,1275L1378,1273L1372,1272L1373,1261L1382,1261L1383,1269L1389,1266L1390,1262L1396,1259L1395,1252L1389,1249L1389,1241L1391,1238L1401,1240L1400,1224L1402,1223L1403,1217L1410,1217L1414,1223L1414,1230L1421,1234L1421,1257L1424,1256L1425,1250L1429,1248L1428,1240L1426,1239L1426,1232L1431,1230L1429,1220L1437,1219L1442,1226L1444,1235L1454,1234L1464,1241L1465,1254L1463,1257L1463,1265L1468,1268L1471,1259L1481,1258L1484,1249L1483,1239L1485,1234L1490,1234L1491,1229L1499,1229L1507,1232L1501,1219L1493,1211L1493,1198L1498,1195L1497,1179L1505,1176Z", "lx": 1456, "ly": 1186, "r": 38.948684188300895, "area": 19885, "n": 2}, "Xarvaii": {"d": "M1462,1637L1460,1639L1460,1641L1462,1642L1463,1644L1465,1644L1466,1639L1464,1637ZM1685,1622L1685,1626L1690,1625L1690,1622ZM1672,1612L1670,1612L1667,1614L1666,1620L1669,1622L1671,1622L1671,1621L1675,1618L1675,1616L1672,1614ZM1684,1591L1684,1593L1687,1594L1691,1594L1692,1590L1687,1589L1686,1591ZM1654,1454L1654,1455L1651,1457L1651,1459L1656,1460L1656,1454ZM1184,1454L1183,1459L1186,1463L1188,1463L1188,1456L1187,1454ZM1186,1447L1186,1451L1190,1451L1190,1448L1189,1447ZM1645,1412L1645,1415L1651,1417L1654,1417L1655,1415L1659,1416L1659,1413L1656,1413L1655,1412L1650,1413L1649,1411ZM1450,1267L1442,1271L1437,1271L1436,1273L1429,1273L1428,1276L1420,1278L1412,1278L1409,1274L1394,1275L1393,1279L1385,1279L1384,1282L1377,1282L1373,1289L1369,1291L1369,1298L1358,1303L1356,1307L1342,1309L1340,1305L1333,1305L1332,1323L1325,1325L1325,1328L1322,1330L1309,1328L1307,1331L1291,1330L1283,1334L1276,1334L1275,1346L1270,1348L1271,1357L1261,1365L1261,1373L1255,1374L1251,1388L1247,1389L1244,1394L1234,1397L1233,1402L1226,1402L1222,1411L1215,1417L1212,1417L1211,1424L1203,1430L1204,1434L1207,1435L1206,1448L1202,1449L1201,1453L1217,1454L1219,1465L1236,1466L1236,1472L1232,1477L1224,1478L1223,1495L1216,1498L1215,1515L1220,1517L1221,1522L1225,1522L1227,1525L1240,1526L1241,1522L1255,1518L1257,1516L1257,1509L1267,1503L1269,1494L1274,1487L1274,1479L1279,1477L1279,1469L1282,1467L1282,1458L1284,1456L1282,1443L1277,1442L1279,1432L1285,1432L1286,1440L1292,1441L1295,1435L1299,1433L1305,1425L1316,1422L1318,1417L1324,1417L1337,1408L1348,1409L1349,1413L1354,1415L1354,1423L1358,1424L1360,1429L1360,1440L1364,1442L1369,1454L1375,1456L1376,1468L1379,1469L1380,1480L1392,1475L1392,1472L1384,1470L1381,1466L1381,1458L1388,1457L1389,1453L1398,1454L1398,1468L1402,1468L1403,1471L1405,1471L1406,1462L1413,1462L1411,1457L1402,1455L1403,1447L1412,1447L1413,1444L1422,1444L1423,1459L1428,1460L1429,1455L1434,1455L1438,1448L1438,1445L1432,1444L1434,1431L1441,1432L1444,1436L1444,1443L1457,1444L1457,1439L1471,1426L1471,1423L1468,1422L1468,1414L1472,1413L1473,1407L1476,1407L1473,1382L1465,1382L1464,1378L1455,1378L1451,1375L1451,1372L1445,1372L1441,1369L1432,1371L1429,1368L1427,1339L1434,1335L1434,1312L1440,1306L1445,1306L1444,1282L1450,1280Z", "lx": 1373, "ly": 1360, "r": 55.90169943749474, "area": 32753, "n": 9}, "Heliosberg": {"d": "M721,1082L721,1085L722,1086L726,1086L726,1083L725,1082ZM808,1016L808,1018L813,1018L814,1017L814,1015L809,1015ZM811,1001L811,1008L815,1008L816,1007L815,1002ZM799,968L788,968L783,964L781,981L777,982L777,984L781,985L781,992L773,993L772,987L768,986L767,974L758,973L756,969L751,966L751,962L744,962L736,967L736,979L734,981L727,981L723,985L718,997L703,998L701,1001L692,1001L690,1003L689,1009L691,1013L695,1014L695,1021L688,1024L678,1024L673,1030L686,1040L685,1049L690,1056L695,1058L695,1062L708,1069L708,1075L702,1078L703,1081L718,1078L718,1073L721,1068L727,1068L730,1074L732,1074L735,1060L730,1055L731,1048L742,1049L743,1055L750,1057L751,1064L759,1064L764,1069L776,1069L780,1071L782,1068L788,1066L789,1056L795,1055L797,1047L796,1034L802,1029L805,1029L805,1023L789,1022L789,1016L794,1012L796,1003L802,1002L804,997L798,984Z", "lx": 747, "ly": 1015, "r": 34.66987164671943, "area": 9523, "n": 4}, "New Solaris": {"d": "M728,900L705,900L701,896L696,896L690,887L681,881L678,892L668,892L667,897L655,895L651,901L646,901L638,906L635,910L635,926L629,931L629,933L632,934L632,940L627,942L626,948L620,949L624,955L631,957L633,962L640,967L640,974L634,977L636,995L633,996L631,1002L624,1002L621,1008L614,1009L613,1015L610,1016L610,1018L618,1018L623,1028L630,1030L635,1025L630,1019L630,1013L636,1006L650,1007L651,1002L664,1001L664,994L668,989L677,991L680,999L696,999L700,1001L703,997L718,996L722,985L727,980L733,980L735,978L735,967L737,964L743,961L755,961L757,957L760,957L760,955L749,956L747,951L738,946L737,942L731,940L730,937L715,935L715,929L723,920L734,919L732,905Z", "lx": 674, "ly": 942, "r": 42.579337712087536, "area": 10700, "n": 1}, "New Erimos": {"d": "M668,1131L667,1134L668,1136L670,1136L670,1131ZM579,1059L580,1062L586,1061L586,1057L585,1056L582,1056ZM674,991L668,992L665,996L665,1004L659,1005L659,1010L655,1013L649,1013L643,1008L636,1009L632,1014L632,1018L637,1022L637,1028L632,1035L626,1035L621,1028L606,1031L603,1023L601,1023L593,1036L586,1036L586,1039L593,1042L598,1050L597,1062L587,1063L587,1068L595,1072L597,1082L587,1084L587,1090L581,1093L581,1100L584,1101L584,1110L582,1112L575,1112L575,1119L569,1126L564,1127L564,1130L571,1130L586,1140L596,1141L600,1149L614,1150L619,1146L620,1140L631,1140L637,1136L638,1127L633,1126L631,1117L639,1116L641,1118L641,1124L643,1124L648,1108L658,1109L659,1104L665,1104L666,1111L664,1112L664,1117L670,1121L670,1129L675,1129L682,1121L692,1120L685,1104L685,1094L690,1089L699,1089L702,1086L700,1076L705,1074L705,1072L698,1069L692,1060L688,1058L684,1050L684,1043L680,1041L674,1031L674,1025L682,1021L681,1012L685,1006L684,1002L678,1001L678,995Z", "lx": 637, "ly": 1072, "r": 38.3275357934736, "area": 11790, "n": 3}, "Alexagrad": {"d": "M893,998L885,998L884,996L873,997L871,1001L876,1003L876,1009L869,1010L863,1014L863,1017L859,1018L858,1022L849,1021L848,1016L846,1016L843,1022L835,1022L834,1028L826,1028L824,1033L827,1034L829,1040L829,1054L827,1056L817,1056L816,1049L819,1043L811,1042L807,1035L804,1035L804,1040L799,1042L801,1057L791,1059L791,1072L788,1075L781,1075L779,1080L769,1085L768,1096L780,1099L788,1105L787,1114L775,1112L775,1117L781,1120L782,1117L792,1118L792,1124L789,1126L789,1130L796,1139L803,1140L806,1144L811,1144L817,1135L826,1135L832,1126L834,1117L844,1111L854,1111L860,1116L864,1111L889,1111L891,1107L898,1107L896,1103L888,1103L887,1099L882,1097L882,1092L878,1092L873,1083L874,1071L878,1068L887,1068L887,1063L879,1061L878,1050L884,1044L884,1029L894,1028L894,1021L898,1019L896,1011L884,1010L884,1003L893,1001Z", "lx": 819, "ly": 1088, "r": 32.449961479175904, "area": 9730, "n": 1}, "Lancia": {"d": "M726,1177L726,1180L727,1181L729,1181L732,1179L732,1177ZM930,1178L929,1163L921,1152L916,1149L913,1133L908,1128L909,1112L906,1112L904,1119L893,1119L886,1113L863,1113L862,1116L856,1116L849,1111L844,1115L836,1117L835,1127L829,1135L818,1136L817,1142L811,1146L804,1146L802,1143L797,1143L790,1133L783,1133L776,1130L773,1125L764,1127L766,1130L765,1138L750,1138L749,1133L742,1132L740,1127L737,1126L738,1134L742,1136L741,1143L735,1143L733,1140L721,1140L718,1145L710,1145L710,1133L699,1133L692,1124L683,1124L679,1127L677,1141L674,1142L676,1155L682,1159L694,1151L701,1151L703,1163L705,1165L717,1165L724,1174L726,1174L727,1165L741,1163L742,1170L735,1171L735,1174L739,1174L745,1178L746,1197L743,1200L735,1200L735,1202L753,1203L758,1214L779,1215L780,1212L787,1212L788,1217L800,1223L809,1221L809,1210L819,1211L821,1214L830,1216L828,1235L831,1236L835,1242L840,1244L853,1244L853,1240L863,1232L864,1229L875,1227L880,1223L881,1207L877,1203L878,1196L887,1196L888,1191L901,1193L905,1188L925,1186L925,1182ZM901,1104L901,1107L904,1108L905,1105L904,1104Z", "lx": 864, "ly": 1157, "r": 42.04759208325728, "area": 17880, "n": 3}, "Duaterre": {"d": "M999,1074L996,1074L995,1078L986,1079L985,1073L983,1072L971,1074L970,1071L964,1071L964,1076L957,1077L955,1085L934,1087L931,1090L931,1099L927,1101L925,1118L916,1127L917,1148L922,1151L930,1162L931,1175L937,1181L947,1183L954,1196L965,1195L966,1192L972,1192L974,1194L985,1193L985,1180L993,1178L1001,1171L1001,1112L1007,1108L1014,1108L1019,1098L1034,1098L1034,1095L1028,1091L1002,1092L998,1088ZM961,1065L961,1067L963,1067L963,1065Z", "lx": 961, "ly": 1136, "r": 41.0, "area": 8657, "n": 2}, "Baybay": {"d": "M1070,1104L1066,1107L1065,1112L1048,1111L1048,1117L1043,1118L1043,1120L1038,1123L1030,1123L1021,1110L1008,1110L1003,1114L1003,1172L998,1174L995,1179L987,1181L987,1194L984,1196L974,1196L973,1205L1032,1207L1036,1204L1051,1204L1056,1201L1061,1194L1068,1193L1068,1182L1079,1173L1080,1166L1089,1164L1091,1158L1086,1152L1084,1145L1079,1142L1078,1131L1081,1126L1071,1125L1069,1115Z", "lx": 1040, "ly": 1159, "r": 37.013511046643494, "area": 7386, "n": 1}, "Bahsin": {"d": "M881,1199L885,1205L884,1222L888,1232L891,1234L903,1234L908,1249L917,1252L918,1268L960,1267L961,1257L969,1251L969,1246L974,1242L974,1240L967,1240L960,1231L961,1224L971,1223L972,1212L976,1210L976,1208L972,1206L972,1194L970,1192L967,1192L966,1196L952,1196L946,1185L930,1180L927,1187L909,1189L902,1195L893,1194L890,1195L889,1199Z", "lx": 930, "ly": 1218, "r": 31.78049716414141, "area": 5648, "n": 1}, "Aronia": {"d": "M1145,1177L1143,1175L1133,1175L1118,1164L1115,1164L1114,1167L1104,1167L1100,1161L1093,1161L1090,1165L1080,1169L1079,1178L1074,1178L1070,1181L1069,1194L1061,1195L1057,1202L1052,1205L1041,1205L1033,1208L980,1207L971,1214L972,1224L961,1226L966,1237L973,1239L971,1252L965,1257L965,1260L970,1266L974,1264L982,1265L988,1273L992,1274L991,1283L997,1286L1003,1286L1004,1281L1008,1279L1017,1279L1023,1286L1031,1286L1039,1273L1055,1270L1055,1265L1052,1262L1052,1253L1061,1243L1071,1245L1071,1243L1075,1241L1115,1242L1120,1240L1124,1231L1129,1226L1132,1212L1139,1202Z", "lx": 1012, "ly": 1243, "r": 37.0, "area": 11591, "n": 1}, "Bambu": {"d": "M1201,1170L1194,1173L1193,1178L1168,1178L1158,1183L1146,1183L1144,1186L1145,1200L1141,1201L1135,1210L1136,1222L1131,1223L1122,1242L1111,1243L1110,1273L1118,1280L1121,1280L1123,1284L1132,1284L1135,1290L1147,1288L1148,1296L1154,1298L1156,1304L1163,1308L1164,1321L1160,1323L1160,1330L1156,1333L1149,1334L1149,1336L1153,1338L1153,1351L1176,1352L1178,1349L1192,1351L1195,1342L1201,1342L1204,1349L1211,1348L1213,1344L1208,1343L1208,1336L1212,1335L1212,1329L1219,1321L1216,1316L1216,1310L1227,1302L1230,1295L1238,1295L1242,1300L1252,1305L1260,1303L1261,1300L1269,1300L1271,1289L1270,1274L1275,1272L1275,1267L1260,1264L1263,1247L1268,1240L1252,1237L1249,1239L1231,1239L1230,1225L1232,1222L1230,1217L1225,1213L1225,1209L1212,1194L1203,1192L1199,1187Z", "lx": 1180, "ly": 1248, "r": 51.97114584074513, "area": 16974, "n": 1}, "Haradia": {"d": "M488,1257L488,1265L497,1266L502,1270L507,1270L510,1266L519,1266L521,1277L524,1279L544,1280L549,1273L568,1271L569,1276L578,1279L581,1288L585,1288L588,1282L594,1278L600,1278L608,1282L636,1282L637,1290L640,1291L640,1305L634,1308L623,1309L618,1315L614,1316L614,1319L620,1325L636,1325L641,1323L641,1318L646,1317L649,1310L658,1307L664,1302L664,1292L667,1288L654,1287L654,1278L656,1276L662,1276L667,1280L685,1276L685,1269L692,1263L692,1251L681,1253L678,1247L674,1249L661,1248L661,1240L670,1238L670,1232L658,1229L657,1218L653,1220L656,1225L654,1238L647,1238L645,1233L637,1231L636,1212L643,1211L643,1204L639,1204L634,1196L634,1186L627,1186L625,1181L614,1180L613,1170L597,1171L597,1178L585,1182L584,1185L581,1186L581,1195L577,1200L569,1200L563,1212L551,1211L548,1207L544,1207L544,1229L541,1231L541,1236L531,1242L519,1241L513,1225L508,1225L505,1242L510,1244L510,1251Z", "lx": 596, "ly": 1237, "r": 42.0, "area": 13389, "n": 1}, "New Latrei": {"d": "M525,1090L518,1100L520,1104L520,1114L512,1118L512,1125L508,1126L508,1129L522,1132L524,1142L533,1144L535,1148L542,1153L542,1162L537,1167L530,1167L529,1172L513,1190L513,1205L511,1206L510,1216L517,1221L517,1224L525,1228L525,1237L530,1239L538,1233L540,1229L544,1229L544,1226L541,1224L541,1218L543,1217L542,1207L550,1206L552,1209L561,1210L568,1197L576,1197L579,1194L579,1184L586,1177L594,1176L595,1161L603,1151L598,1150L596,1145L584,1143L570,1132L560,1131L559,1123L546,1125L541,1116L531,1110L531,1104L535,1103L536,1099L533,1099L528,1094L528,1090Z", "lx": 567, "ly": 1161, "r": 25.45584412271571, "area": 6325, "n": 1}, "Neu Solaria": {"d": "M464,1097L463,1100L467,1101L468,1100L468,1097ZM500,1065L500,1074L492,1080L492,1087L486,1089L486,1098L492,1099L491,1108L483,1108L483,1099L476,1099L475,1104L469,1104L473,1128L466,1131L466,1141L463,1146L463,1151L458,1152L458,1154L461,1154L464,1158L465,1167L471,1166L471,1162L477,1156L483,1156L487,1166L492,1171L508,1170L510,1172L510,1181L515,1183L527,1170L529,1165L538,1164L541,1160L541,1155L531,1146L524,1144L518,1137L504,1135L500,1132L500,1125L505,1120L505,1117L518,1114L518,1106L515,1104L517,1079L508,1072L507,1068Z", "lx": 502, "ly": 1152, "r": 18.110770276274835, "area": 4442, "n": 2}, "Paradeisos": {"d": "M1390,770L1391,776L1395,776L1395,771L1394,770ZM1285,728L1284,729L1283,737L1284,738L1287,738L1288,740L1290,740L1290,733L1287,728ZM1290,704L1290,710L1292,711L1297,711L1297,704ZM1519,687L1518,688L1518,693L1523,694L1523,689L1521,687ZM1505,684L1505,691L1506,692L1505,695L1508,695L1510,693L1513,693L1513,690L1511,687L1511,685L1510,684ZM1482,686L1465,674L1463,666L1459,663L1450,663L1448,661L1448,654L1421,653L1418,648L1416,648L1408,658L1398,658L1384,662L1382,668L1375,668L1371,672L1371,675L1360,684L1353,684L1348,680L1337,680L1328,673L1321,673L1314,678L1297,684L1298,695L1307,693L1313,698L1313,704L1306,710L1306,713L1297,714L1297,718L1307,720L1306,745L1308,754L1314,762L1319,763L1319,772L1326,774L1325,783L1317,784L1317,786L1323,786L1327,789L1328,786L1337,785L1335,777L1331,774L1332,766L1354,769L1355,777L1361,777L1364,782L1369,784L1369,772L1372,769L1382,770L1388,768L1388,757L1399,738L1399,732L1411,731L1415,725L1418,725L1418,723L1423,720L1437,720L1442,727L1447,729L1447,739L1441,741L1439,744L1434,744L1433,754L1429,755L1429,758L1433,758L1434,761L1437,762L1437,767L1441,766L1442,762L1452,762L1455,766L1461,764L1467,759L1468,750L1466,741L1472,734L1472,725L1477,721L1479,711L1482,709ZM1506,631L1505,632L1505,635L1508,637L1511,637L1511,632L1510,631ZM1386,600L1379,599L1371,601L1366,604L1366,610L1373,613L1379,605L1385,604ZM1500,581L1493,582L1492,583L1492,586L1498,586L1500,585ZM1598,574L1596,580L1597,585L1605,585L1607,583L1607,580L1602,574ZM1539,566L1539,570L1541,572L1547,570L1552,570L1557,568L1557,564L1553,562L1544,562L1540,564Z", "lx": 1352, "ly": 726, "r": 43.01162633521314, "area": 16389, "n": 11}, "Lesser Solaria": {"d": "M397,986L396,987L397,991L399,993L403,993L403,990L402,990L399,986ZM344,984L345,990L353,990L357,985L360,989L363,989L364,992L357,994L355,1000L363,998L365,1001L369,999L377,1001L384,994L390,995L390,990L394,987L394,984L390,983L389,988L384,986L379,989L374,984L377,981L382,981L382,977L375,972L371,972L369,977L364,979L358,975L363,970L360,966L358,966L356,970L357,974L349,978ZM227,810L227,813L231,818L235,819L239,816L239,810L236,811ZM414,813L412,813L411,820L405,820L401,814L401,806L399,806L396,818L381,819L380,811L382,807L378,807L374,804L370,797L365,797L361,801L355,802L350,809L344,809L342,807L334,808L329,817L317,816L316,818L301,819L300,808L290,804L289,808L284,808L274,813L273,819L266,819L266,832L262,833L266,851L260,852L260,858L265,859L267,872L264,875L264,887L260,894L263,897L263,902L267,905L267,910L287,909L290,913L290,920L288,922L276,923L272,921L268,922L267,925L269,927L276,927L277,925L296,924L299,917L310,917L310,929L314,935L318,936L318,945L323,945L327,950L338,954L346,953L347,946L350,942L343,941L343,930L345,923L351,921L354,913L360,909L360,906L355,905L355,899L362,897L362,895L359,892L353,895L346,895L345,887L328,887L327,877L314,877L316,864L314,862L314,851L310,849L310,841L317,840L320,844L327,844L331,852L340,852L342,855L355,853L356,860L362,865L365,873L372,873L380,863L388,862L393,856L394,844L400,844L402,846L413,845L413,840L416,838Z", "lx": 290, "ly": 884, "r": 25.96150997149434, "area": 13281, "n": 4}, "Selena": {"d": "M383,763L380,763L378,765L378,767L382,767L383,766ZM490,722L482,724L478,732L473,735L464,735L458,729L442,725L435,725L428,729L411,730L410,737L423,739L424,748L418,751L417,758L410,758L407,754L398,753L401,762L406,762L409,766L409,772L401,775L398,779L400,790L403,794L418,799L424,805L438,809L440,825L460,819L460,817L455,814L455,808L464,801L464,794L469,793L473,787L473,778L477,775L477,765L482,762L483,758L499,756L500,742L498,738L493,736L493,727Z", "lx": 444, "ly": 771, "r": 30.4138126514911, "area": 6096, "n": 2}, "Solaria": {"d": "M425,948L426,951L429,951L429,948ZM443,932L441,932L437,929L435,929L433,932L433,938L429,941L428,945L431,945L434,943L434,942L438,939L439,936L442,936L443,935ZM422,902L418,903L418,906L419,907L421,907L423,905ZM409,855L394,859L390,868L378,870L372,877L368,897L371,900L372,909L380,909L381,917L384,919L388,918L390,913L399,913L401,906L407,901L413,900L413,894L418,891L419,886L415,880L417,866L411,866L409,864Z", "lx": 391, "ly": 888, "r": 20.615528128088304, "area": 2278, "n": 4}, "Mycélium": {"d": "M584,1011L584,1016L589,1017L590,1016L590,1012ZM545,842L545,849L540,854L540,857L547,859L546,868L538,867L538,859L521,855L519,861L514,863L511,867L501,869L499,876L511,883L514,883L515,875L521,875L522,877L531,879L530,886L519,887L519,890L525,893L526,906L535,919L534,927L531,930L523,930L523,934L525,937L532,938L537,944L540,970L537,971L536,988L531,990L531,1003L536,1007L536,1012L538,1012L540,1016L552,1018L554,1023L556,1023L566,1011L557,1003L557,997L564,995L565,986L564,983L557,979L554,972L554,965L558,964L558,959L553,955L553,947L555,944L564,944L564,942L552,935L552,929L556,927L556,924L551,920L551,912L558,910L559,903L565,900L574,900L582,887L589,887L591,882L596,882L597,873L588,867L585,867L583,872L572,873L570,861L556,858L555,852L550,852L548,850L548,842Z", "lx": 551, "ly": 886, "r": 19.6468827043885, "area": 5844, "n": 2}, "Nord Cassane": {"d": "M236,972L230,973L229,974L229,978L235,978L236,977ZM269,937L267,939L261,939L258,942L256,954L253,958L253,968L259,974L259,985L254,991L257,1014L247,1014L245,1016L234,1016L228,1022L228,1042L232,1043L236,1049L246,1049L253,1054L254,1060L266,1061L267,1077L271,1081L280,1081L286,1079L286,1076L284,1075L284,1071L278,1069L278,1058L288,1057L288,1068L291,1068L295,1055L300,1053L301,1046L305,1045L305,1037L308,1034L313,1034L313,1031L307,1030L307,1017L311,1016L313,1011L309,1008L309,1005L305,1003L306,995L313,992L313,983L309,983L301,975L292,973L292,962L297,956L294,951L286,948L286,937Z", "lx": 279, "ly": 1030, "r": 27.892651361962706, "area": 7090, "n": 2}, "Sud Cassane": {"d": "M313,1202L313,1204L315,1206L321,1204L321,1202L319,1200L315,1200ZM390,1149L386,1149L385,1157L388,1157L390,1155ZM376,1139L376,1142L377,1142L378,1144L382,1144L385,1147L390,1147L391,1145L394,1143L393,1139L390,1139L387,1137L378,1137ZM185,1117L183,1121L184,1142L187,1149L192,1151L194,1123L191,1118ZM395,1106L393,1106L391,1111L387,1111L383,1120L380,1121L378,1125L372,1125L375,1131L387,1127L395,1127L396,1134L398,1134L398,1124L402,1120L400,1112L396,1111ZM371,1094L371,1100L375,1101L374,1095ZM257,1073L255,1076L255,1097L252,1102L254,1127L263,1140L267,1141L268,1149L273,1150L273,1158L265,1159L264,1154L261,1154L258,1166L264,1167L264,1174L260,1181L260,1186L255,1189L255,1200L251,1206L251,1215L247,1221L247,1225L251,1234L256,1238L261,1238L262,1242L267,1243L275,1255L289,1257L293,1256L294,1242L292,1241L292,1227L289,1227L288,1231L282,1231L281,1222L288,1221L289,1215L300,1214L302,1194L305,1190L305,1184L302,1181L302,1160L308,1154L308,1150L312,1149L312,1146L316,1142L321,1142L327,1134L327,1131L323,1129L323,1117L327,1112L321,1109L321,1103L327,1096L324,1093L316,1093L312,1089L306,1088L305,1083L299,1082L294,1076L288,1081L275,1082L267,1080L266,1073Z", "lx": 289, "ly": 1116, "r": 33.61547262794322, "area": 9880, "n": 7}, "Verrecôte": {"d": "M100,1569L100,1573L103,1577L109,1578L110,1580L133,1580L138,1578L138,1572L125,1565L113,1565ZM44,1558L43,1557L37,1557L35,1560L30,1560L28,1561L28,1564L31,1566L35,1566L37,1563L41,1563L44,1560ZM292,1515L292,1520L293,1521L296,1521L296,1515ZM162,1453L150,1455L148,1458L149,1462L144,1464L141,1462L141,1456L139,1454L132,1454L129,1457L124,1456L115,1462L109,1459L100,1460L98,1454L90,1454L85,1459L81,1456L79,1460L75,1461L73,1469L67,1473L67,1488L57,1481L44,1481L46,1496L48,1499L54,1500L62,1508L72,1511L73,1514L79,1514L80,1510L74,1509L76,1505L84,1505L92,1500L100,1500L112,1492L119,1483L119,1475L131,1472L133,1476L143,1475L146,1472L148,1463L159,1460ZM231,1447L231,1452L235,1451L235,1449L233,1447ZM87,1446L87,1449L88,1450L91,1450L91,1446ZM127,1440L117,1441L115,1443L115,1446L118,1446L122,1444L123,1446L120,1448L120,1451L125,1451L127,1448L127,1445L126,1444ZM34,1439L35,1445L32,1450L32,1457L38,1463L45,1460L60,1462L62,1459L61,1453L54,1444L45,1437L36,1437ZM199,1430L200,1435L207,1440L203,1446L210,1452L209,1460L213,1462L216,1460L214,1450L217,1448L217,1438L211,1438L205,1434L203,1430ZM359,1428L333,1429L331,1431L331,1438L324,1437L316,1440L314,1461L311,1464L300,1463L295,1471L293,1480L288,1483L289,1490L300,1500L305,1498L309,1490L312,1491L310,1501L303,1510L304,1515L308,1519L319,1521L325,1517L339,1514L343,1510L349,1495L349,1488L347,1486L337,1489L334,1495L325,1494L321,1489L313,1490L312,1488L314,1486L324,1487L326,1483L342,1485L348,1481L350,1475L348,1465L350,1459L346,1454L346,1449L355,1444L361,1433ZM279,1426L277,1429L277,1431L278,1432L283,1431L283,1427L282,1426ZM133,1386L132,1395L129,1399L129,1405L132,1409L132,1421L128,1432L134,1430L137,1432L137,1438L144,1440L141,1431L154,1425L162,1446L168,1447L170,1451L174,1450L174,1448L169,1447L174,1437L179,1437L186,1442L187,1445L192,1445L192,1442L187,1442L193,1436L193,1434L188,1432L188,1429L193,1425L200,1428L197,1418L189,1411L180,1412L177,1426L174,1417L164,1418L167,1411L164,1405L158,1403L156,1399L150,1395L145,1394L140,1387ZM417,1371L416,1380L420,1386L423,1385L423,1380L426,1383L432,1382L430,1378L431,1373L429,1371ZM151,1304L152,1312L154,1314L158,1313L160,1318L181,1315L179,1306L174,1302L157,1300ZM273,1329L272,1340L274,1345L282,1345L284,1350L298,1351L299,1355L304,1357L304,1364L310,1370L311,1378L315,1383L324,1385L366,1385L367,1382L379,1379L387,1373L391,1367L398,1367L402,1360L407,1359L409,1340L415,1338L417,1334L417,1321L410,1321L405,1325L404,1331L398,1331L396,1321L386,1303L386,1298L382,1298L378,1291L371,1295L369,1299L364,1300L359,1306L353,1306L344,1302L341,1285L338,1285L335,1290L326,1291L321,1297L308,1298L306,1300L306,1310L299,1313L297,1319L292,1319L291,1325L277,1326ZM330,1261L327,1261L322,1267L320,1265L315,1267L314,1276L318,1280L327,1281L327,1279L335,1273L335,1267Z", "lx": 342, "ly": 1344, "r": 40.52159917870962, "area": 21155, "n": 16}, "Clement": {"d": "M556,1330L552,1327L545,1328L540,1333L540,1336L537,1337L537,1341L534,1344L525,1344L521,1348L521,1373L518,1375L517,1382L506,1382L502,1379L502,1373L499,1372L493,1364L490,1364L489,1369L480,1376L480,1378L483,1379L483,1386L480,1392L486,1393L491,1392L493,1389L508,1388L510,1393L515,1393L518,1396L520,1406L536,1403L545,1404L549,1408L566,1404L574,1388L570,1375L567,1372L567,1362L565,1360L564,1351L554,1340ZM429,1207L431,1224L424,1225L423,1221L420,1221L419,1236L417,1237L419,1247L410,1248L410,1254L406,1256L405,1265L396,1264L398,1255L390,1246L385,1245L381,1253L374,1253L371,1245L368,1245L366,1248L359,1248L357,1251L349,1253L348,1263L342,1269L337,1269L337,1273L342,1275L342,1285L345,1287L345,1300L349,1300L353,1304L358,1304L363,1298L367,1298L370,1293L381,1291L382,1295L388,1299L392,1312L397,1319L397,1327L401,1333L407,1334L406,1324L409,1320L418,1320L420,1327L424,1331L436,1333L439,1338L449,1342L450,1348L463,1348L463,1359L454,1360L452,1364L447,1364L439,1369L439,1376L446,1387L451,1390L458,1390L466,1384L471,1374L471,1369L473,1368L472,1353L481,1350L485,1344L485,1338L492,1337L490,1331L480,1323L480,1316L477,1315L477,1302L467,1303L465,1301L465,1291L462,1287L457,1286L457,1280L459,1278L470,1278L470,1269L472,1267L478,1267L480,1269L486,1267L486,1252L489,1247L484,1244L481,1228L478,1227L477,1214L465,1214L463,1217L457,1217L455,1213L445,1213L440,1206ZM471,1199L463,1200L463,1204L465,1206L468,1206L471,1202Z", "lx": 426, "ly": 1289, "r": 32.14031735997639, "area": 16886, "n": 3}, "_PT": {"d": "M1194,951L1187,957L1190,975L1180,980L1180,988L1178,990L1180,1003L1175,1006L1175,1012L1178,1014L1179,1023L1185,1025L1187,1036L1193,1037L1194,1046L1198,1051L1198,1055L1203,1060L1203,1066L1196,1074L1196,1077L1215,1082L1218,1087L1218,1092L1221,1095L1226,1095L1228,1102L1234,1102L1236,1104L1235,1115L1232,1120L1234,1125L1238,1125L1239,1120L1248,1120L1250,1127L1253,1126L1254,1122L1266,1123L1268,1118L1271,1118L1273,1114L1278,1112L1278,1105L1282,1104L1284,1092L1282,1078L1286,1077L1289,1072L1289,1053L1292,1052L1290,1037L1297,1030L1298,1019L1302,1017L1302,1013L1299,1013L1291,1003L1292,973L1295,972L1295,964L1287,964L1284,959L1278,958L1268,950L1266,950L1265,955L1252,957L1248,960L1221,960L1213,954L1209,954L1207,951Z", "lx": 1240, "ly": 1014, "r": 53.150729063673246, "area": 15342, "n": 1}, "Zwei Dorfer": {"d": "M1859,1370L1856,1370L1853,1373L1850,1374L1849,1380L1850,1381L1852,1381L1855,1378L1858,1378L1859,1377ZM1844,1317L1844,1320L1842,1322L1842,1325L1851,1326L1853,1323L1852,1317L1851,1316ZM1535,1279L1533,1279L1532,1281L1528,1281L1527,1282L1528,1285L1525,1288L1525,1290L1532,1290L1533,1289L1533,1282L1535,1281ZM1734,1192L1734,1196L1730,1198L1728,1204L1732,1215L1736,1219L1740,1219L1756,1237L1768,1233L1771,1227L1770,1215L1765,1214L1763,1211L1766,1210L1765,1206L1771,1206L1771,1203L1769,1201L1759,1200L1759,1190L1755,1187L1745,1192ZM1852,1169L1847,1169L1844,1171L1844,1179L1845,1181L1847,1181L1848,1179L1855,1177L1855,1172ZM1915,1158L1908,1155L1899,1159L1896,1162L1896,1166L1898,1168L1914,1166ZM1913,1114L1898,1111L1891,1118L1893,1128L1895,1130L1902,1130L1909,1127L1914,1120ZM1701,1111L1695,1115L1695,1123L1685,1119L1685,1127L1689,1131L1697,1131L1700,1128L1700,1124L1704,1121L1704,1115ZM1598,1101L1590,1103L1585,1111L1569,1109L1566,1104L1560,1102L1554,1108L1553,1115L1541,1118L1544,1125L1542,1139L1546,1144L1546,1155L1555,1159L1555,1164L1558,1167L1557,1176L1548,1177L1547,1174L1539,1169L1538,1164L1527,1166L1524,1160L1524,1154L1521,1154L1515,1165L1507,1168L1506,1177L1499,1181L1499,1196L1494,1200L1494,1209L1497,1213L1505,1217L1506,1222L1513,1224L1513,1227L1516,1229L1516,1235L1513,1236L1512,1239L1501,1239L1500,1243L1487,1242L1485,1256L1488,1257L1488,1264L1484,1269L1484,1273L1478,1274L1477,1280L1470,1280L1466,1273L1457,1272L1456,1269L1452,1271L1453,1280L1461,1281L1462,1288L1450,1290L1450,1300L1447,1309L1440,1310L1439,1319L1442,1322L1441,1338L1438,1339L1438,1350L1435,1352L1435,1355L1438,1357L1438,1364L1440,1364L1441,1357L1448,1357L1449,1365L1447,1368L1456,1368L1454,1346L1458,1343L1456,1340L1457,1329L1463,1329L1464,1336L1472,1338L1473,1335L1480,1335L1482,1339L1489,1341L1490,1336L1497,1331L1502,1331L1502,1327L1509,1322L1510,1318L1521,1317L1523,1304L1515,1295L1515,1287L1518,1286L1519,1277L1510,1280L1508,1291L1491,1290L1491,1282L1497,1276L1502,1275L1503,1263L1508,1262L1510,1251L1516,1251L1528,1267L1542,1267L1543,1272L1556,1271L1573,1273L1574,1282L1578,1282L1579,1284L1592,1283L1593,1286L1596,1284L1607,1284L1618,1288L1629,1288L1643,1274L1647,1273L1649,1243L1646,1225L1642,1221L1642,1216L1635,1215L1630,1205L1616,1205L1615,1208L1599,1211L1598,1200L1592,1198L1589,1195L1589,1191L1586,1191L1584,1187L1584,1175L1591,1174L1593,1168L1597,1166L1600,1161L1602,1129L1598,1118ZM1711,1100L1707,1100L1706,1102L1704,1102L1704,1104L1709,1104L1711,1102ZM1718,1103L1725,1102L1726,1099L1720,1098L1718,1100Z", "lx": 1559, "ly": 1227, "r": 43.46262762420146, "area": 24337, "n": 11}};
+//=== CORE ===
+const LP=[
+ {k:'Labour',n:'Labour (LLP)',c:'#c0392b'},{k:'Agrarian',n:'Agrarian (LLP)',c:'#6b8e23'},{k:'Student',n:'Student (LLP)',c:'#e67e22'},
+ {k:'SPP',n:'SPP',c:'#d6578a'},{k:'CDP-A',n:'CDP-A',c:'#17a589'},{k:'CDP-B',n:'CDP-B',c:'#2e86c1'},
+ {k:'UCR',n:'UC Reform',c:'#1f3a93'},{k:'UCOO',n:'UC Old Order',c:'#7d3c98'},{k:'Loyalist',n:'Loyalist',c:'#7b5e3b'},
+ {k:'EA',n:'Eastern Alliance',c:'#d4a017'},{k:'Regional',n:'Regional bloc',c:'#7f8c8d'}];
+const SP=[
+ {k:'Trav',n:'Travaillistes',c:'#b03a2e'},{k:'Front',n:'Front des Îles',c:'#17a589'},{k:'PR',n:'Parti républicain',c:'#884ea0'},
+ {k:'Conc',n:'Concorde',c:'#2874a6'},{k:'ConcL',n:'Libéraux',c:'#d4ac0d'},{k:'UR',n:'Union Royale',c:'#34495e'}];
+const LK=LP.map(p=>p.k),SK=SP.map(p=>p.k);
+const PCOL={};LP.concat(SP).forEach(p=>PCOL[p.k]=p.c);
+const PNAME={};LP.concat(SP).forEach(p=>PNAME[p.k]=p.n);
+const GR=[{k:'CL',n:'Commonwealth Left',c:'#c0392b'},{k:'PA',n:'Progressive Alliance',c:'#d6578a'},{k:'CU',n:'Centre Union',c:'#17a589'},{k:'LR',n:'League of Regions',c:'#d4a017'},{k:'CS',n:'Conservative Union',c:'#1f3a93'},{k:'NA',n:'Non-attached',c:'#8a8f99'}];
+const GMAP={Labour:'CL',Agrarian:'CL',Student:'CL',PR:'CL',SPP:'PA',Trav:'PA','CDP-A':'CU','CDP-B':'CU',Conc:'CU',ConcL:'CU',EA:'LR',Regional:'LR',Front:'LR',UCR:'CS',UCOO:'CS',UR:'CS',Loyalist:'NA'};
+const OSTM=['Xarvaii','Zufallig','Desierto Oriente','Grenzgebiet','Zwei Dorfer','Etaiga','Grasig','Ezvill','Stadtrand','Akazie'];
+// [id, entity, short, col, row] hex grid placed from waypoint coordinates
+const TILES=[
+['Erimos','L','Erimos',9,4],['Lancia','L','Lancia',6,5],['Northern Commonwealth','L','N. Comm.',9,1],['Las Matthias','L','Las Matt.',10,2],
+['Heliosberg','L','Heliosb.',5,3],['Baybay','L','Baybay',8,5],['Duaterre','L','Duaterre',7,5],['Alexagrad','L','Alexagr.',6,4],
+['New Latrei','L','New Latrei',4,5],['New Solaris','L','New Solaris',4,3],['New Erimos','L','New Erimos',4,4],['Haradia','L','Haradia',3,6],
+['Bahsin','L','Bahsin',7,6],['Aronia','L','Aronia',8,6],['Bambu','L','Bambu',10,6],['Paradeisos','L','Paradeisos',12,0],
+['Stadtrand','L','Stadtrand',11,3],['Grasig','L','Grasig',12,2],['Ezvill','L','Ezvill',13,2],['Akazie','L','Akazie',12,3],
+['Etaiga','L','Etaiga',11,4],['Desierto Oriente','L','Desierto O.',13,3],['Zufallig','L','Zufällig',11,5],['Grenzgebiet','L','Grenzgeb.',11,6],
+['Xarvaii','L','Xarvaii',12,7],['Zwei Dorfer','L','Zwei D.',13,6],
+['Solaria','S','Solaria',1,2],['Lesser Solaria','S','Lesser Sol.',1,1],['Selena','S','Selena',2,1],['Nord Cassane','S','Nord Cass.',0,3],
+['Sud Cassane','S','Sud Cass.',0,4],['Mycélium','S','Mycélium',3,2],['Neu Solaria','S','Neu Solaria',2,5],['Verrecôte','S','Verrecôte',0,7],['Clement','S','Clement',1,6]];
+const TNAME={'Northern Commonwealth':'Northern Commonwealth','Zufallig':'Zufällig','Zwei Dorfer':'Zwei Dörfer'};
+const tName=id=>TNAME[id]||id;
+const LH=DATA.lh,AN=DATA.an,SEN=DATA.ls,SI=DATA.si,SEC=DATA.sec,BASE=DATA.base;
+const K=1.2;
+const isOst=id=>OSTM.includes(id);
+function newScenario(sid){sid=sid||'164';const nat={};LK.concat(SK).forEach(k=>nat[k]=0);const grp={};GR.forEach(g=>grp[g.k]=0);
+ const sc=SCEN.find(x=>x.id===sid)||SCEN[0];const cands=sc.cands.map(k=>{const t=CLIB[k.t];return mkCand(Object.assign({},t,{id:k.t,on:k.on!==false,hyp:!!k.hyp,pull:Object.assign({},t.pull),st:Object.assign({},t.st||{}),reg:Object.assign({},t.reg||{})},k.o||{}));});
+ const cand={};cands.forEach(c=>cand[c.id]=0);
+ return{nat,grp,loc:{},ost:{},cand,candLoc:{},tr:1,pn:Object.assign({},sc.pn||{}),mg:Object.assign({},sc.mg||{}),scen:sc.id,voters:sc.voters?sc.voters.slice():null,cands};}
+function lr(vals,keys,N){let s=0;keys.forEach(p=>s+=vals[p]);const out={};
+ if(s<=0){keys.forEach(p=>out[p]=0);return out;}
+ const q=keys.map((p,i)=>({p,i,x:vals[p]*N/s}));let used=0;q.forEach(o=>{o.f=Math.floor(o.x+1e-9);used+=o.f;});
+ const rem=N-used;q.slice().sort((a,b)=>(b.x-b.f)-(a.x-a.f)||a.i-b.i).forEach((o,j)=>{o.add=j<rem?1:0;});
+ q.forEach(o=>out[o.p]=o.f+(o.add||0));return out;}
+function factors(S,id,keys){const f={};const l=S.loc[id]||{};const o=isOst(id)?S.ost:{};keys.forEach(p=>f[p]=Math.exp(K*(S.nat[p]+(S.grp[GMAP[p]]||0)+(l[p]||0)+(o[p]||0))));return f;}
+function weigh(mix,f,keys){const r={};let s=0;keys.forEach(p=>{const m=mix[p]||0;r[p]=(m+0.3*Math.max(0,f[p]-1))*f[p];s+=r[p];});return{r,s};}
+function topK(share,bonusSet,keys,n){return keys.map((p,i)=>({p,i,s:share[p]+(bonusSet.includes(p)?0.3:0)})).sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,n).map(o=>o.p);}
+function compute(S){
+ const T={};
+ TILES.forEach(([id,ent])=>{
+  const keys=ent==='L'?LK:SK,d=ent==='L'?LH[id]:AN[id];
+  const f=factors(S,id,keys),w=weigh(d.mix,f,keys);
+  const seats=lr(w.r,keys,d.seats);const share={};keys.forEach(p=>share[p]=w.s>0?w.r[p]/w.s:0);
+  const sen=topK(share,ent==='L'?SEN[id]:SI[id],keys,ent==='L'?2:3);
+  T[id]={ent,keys,n:d.seats,seats,share,sen};});
+ const sumP=(ent,keys,fn)=>{const o={};keys.forEach(p=>o[p]=0);TILES.forEach(([id,e])=>{if(e===ent)keys.forEach(p=>o[p]+=fn(T[id],p));});return o;};
+ const lhList=sumP('L',LK,(t,p)=>t.seats[p]);
+ const nf={};LK.forEach(p=>nf[p]=Math.exp(K*(S.nat[p]+(S.grp[GMAP[p]]||0))));
+ const sec=lr(weigh(SEC,nf,LK).r,LK,60);
+ const house={};LK.forEach(p=>house[p]=lhList[p]+sec[p]);
+ const ls=sumP('L',LK,(t,p)=>t.sen.includes(p)?1:0);
+ const an=sumP('S',SK,(t,p)=>t.seats[p]);
+ const si=sumP('S',SK,(t,p)=>t.sen.includes(p)?1:0);
+ const joint={};LK.forEach(p=>joint[p]=house[p]+ls[p]);
+ const parl={};SK.forEach(p=>parl[p]=an[p]+si[p]);
+ const csenL=lr(joint,LK,50),csenS=lr(parl,SK,50);
+ const adjL={},adjS={};
+ LK.forEach(p=>adjL[p]=Math.max(0,BASE.cl[p]+0.75*(house[p]-BASE.house[p])));
+ SK.forEach(p=>adjS[p]=Math.max(0,BASE.cs[p]+(75/180)*(an[p]-BASE.an[p])));
+ const cl=lr(adjL,LK,225),cs=lr(adjS,SK,75);
+ return{T,lhList,sec,house,ls,an,si,joint,parl,csenL,csenS,cl,cs,pres:presidential(S,T)};}
+function groups(L,Sl,indep){const g={};GR.forEach(x=>g[x.k]=0);
+ LK.forEach(p=>g[GMAP[p]]+=L[p]);const fi=Math.min(indep,Sl.Front);
+ SK.forEach(p=>{if(p==='Front')g[GMAP[p]]+=Sl[p]-fi;else g[GMAP[p]]+=Sl[p];});g.NA+=fi;return g;}
+const REGS={ost:{n:'Ostmarchia',ids:OSTM},cap:{n:'Capital & central coast',ids:['Erimos','Lancia','Bahsin','Duaterre','Baybay','Aronia','Bambu']},north:{n:'North',ids:['Northern Commonwealth','Las Matthias','Heliosberg','Paradeisos','Alexagrad']},west:{n:'West & southwest',ids:['New Latrei','New Erimos','New Solaris','Haradia']}};
+function mkCand(o){return Object.assign({id:'c'+Math.random().toString(36).slice(2,7),name:'New candidate',col:'#7f8c8d',bio:'',tag:'',on:true,hyp:false,pull:{},st:{},reg:{}},o);}
+const aff=(c,p)=>Math.exp(3*((c.pull&&c.pull[p])||0));
+const P=(a)=>{const o={};LK.forEach((k,i)=>o[k]=a[i]);return o;};
+// pull order: Labour,Agrarian,Student,SPP,CDP-A,CDP-B,UCR,UCOO,Loyalist,EA,Regional
+const CLIB={
+ zarpaii:{name:'Zarpaii Xarpeius',col:'#2e6fb3',tag:'coal',bio:'Queen of Solaria and the Third Republic Coalition’s candidate; sits above party though SPP. Age 78 in 164 AAX.',pull:P([.9,.8,.8,1,.9,.9,-.4,-.8,-1,.5,.2]),st:{Erimos:.3},reg:{}},
+ consnom:{name:'UC Reform nominee',col:'#1f3a93',tag:'cons',bio:'Standard-bearer of the United Conservatives’ Reform wing. The Chronicle names no candidates, so the person is a placeholder; the party is real.',pull:P([-.9,-.5,-.9,-.7,-.2,-.4,1,.7,.4,-.3,.1])},
+ loynom:{name:'Loyalist nominee',col:'#7b5e3b',tag:'loy',bio:'Candidate of the Loyalist party, the stained wing of the old order. The Chronicle names no candidates; the party is real.',pull:P([-1,-.6,-1,-1,-.7,-.7,-.1,.4,1,-.3,-.2])},
+ regnom:{name:'Regional bloc nominee',col:'#7f8c8d',tag:'reg',bio:'Candidate of the Regional bloc (including Paradeisos and independents). The Chronicle names no candidates; the party is real.',pull:P([-.4,.1,-.4,-.4,-.3,-.3,-.3,-.3,-.3,.5,1]),reg:{ost:.3}},
+ altmark:{name:'Konrad von Altmark',col:'#c58b00',tag:'reg',bio:'Eastern Alliance leader and Minister for the Eastern States; lead figure of the Eisenpakt (167 AAX).',pull:P([-.3,.1,-.3,-.2,-.1,-.1,-.3,-.5,.1,1,.6]),reg:{ost:.7}},
+ mateo:{name:'Mateo von Matthews',col:'#5d4a7a',tag:'cons',bio:'Imperial Chancellor 141–155, defected 158, Minister for Reconstruction 164–169. b. 83 AAX. Never ran in canon; a hypothetical run.',pull:P([-.8,-.4,-.9,-.5,.3,.1,.8,.9,.7,-.1,.2]),st:{'Las Matthias':.6,Heliosberg:-.9}},
+ latreus:{name:'Latreus Xarpeius',col:'#1f6f6b',tag:'cons',bio:'The conservative candidate. Son of the Deliverer, barred for eighteen years by his father’s decree; elected President at 42, outwardly moderate.',pull:P([-.8,-.4,-.8,-.5,.2,.1,.9,1,.8,-.2,.2]),st:{Erimos:.3}},
+ prognom:{name:'Labour and Land nominee',col:'#c0392b',tag:'cons2',bio:'Candidate of the Labour and Land Party (Labour, Agrarian and Student wings). The Chronicle names no candidates; the party is real.',pull:P([1,.9,.9,.6,.2,.3,-.8,-.9,-1,.3,.3])},
+ zavryei:{name:'Zavryei II Vernalius',col:'#4d7ea8',tag:'',bio:'Chief Justice of the Second Republic’s Supreme Court (b. 73 AAX), killed in 136 AAX. Never ran; a hypothetical run.',pull:P([.2,.3,.1,.6,.9,.8,.3,.2,-.2,.2,.3]),st:{Erimos:.3}},
+ zarpaii126:{name:'Zarpaii Xarpeius (age 40)',col:'#2e6fb3',tag:'coal',bio:'Judge, resigned 137 AAX. Never ran in 126; a hypothetical run against her brother.',pull:P([.8,.7,.9,1,.6,.8,-.3,-.6,-.9,.3,.3]),st:{Erimos:.3}},
+ varo:{name:'Cassian Varo',col:'#44704e',tag:'coal',bio:'General, Commonwealth Minister of Defence from 164 AAX (b. 120 AAX). Whether he succeeds Zarpaii is an open thread in the Chronicle.',pull:P([.2,.3,.1,.5,.8,.8,.7,.4,.1,.4,.4]),reg:{cap:.3}},
+ delune:{name:'Astrid de Lune',col:'#2a9d8f',tag:'coal',bio:'CDP; Prime Minister and leader of the coalition since 164 AAX.',pull:P([.3,.2,.3,.7,1,.9,.1,-.2,-.5,.3,.1]),reg:{cap:.2}},
+ leftnom:{name:'SPP nominee',col:'#d6578a',tag:'cons2',bio:'Candidate of the Social Progressive Party. The Chronicle names no candidates; the party is real.',pull:P([.5,.5,.6,1,.6,.6,-.5,-.7,-.8,.2,.2])},
+ adrastus4:{name:'Adrastus IV Vernalius',col:'#8b6b1e',tag:'',bio:'“The Founder.” Won the first Federation election on the United Conservatives ticket, age 45; President 155–140 PAX, integrated Lancia, retired at 60.',pull:P([-.3,.2,-.5,-.2,.4,.4,.9,.9,.6,.1,.3]),st:{Erimos:.2}},
+ barrett1:{name:'John R. Barrett',col:'#a0522d',tag:'',bio:'President 140–128 PAX. Survived an assassination attempt; the Trussel Commission split the Conservatives and birthed the CDP. Signed the Federation Act and the Land Reform Act.',pull:P([.1,.5,.2,.2,.7,.7,.3,.2,-.2,.2,.4]),reg:{}},
+ barrett2:{name:'Murray R. Barrett',col:'#b8860b',tag:'',bio:'President 128–120 PAX. Statehood for Baybay, the SPP founded, the Northern Commonwealth formed, the Kosmos Customs Union.',pull:P([.4,.4,.5,.8,.5,.5,-.1,-.3,-.6,.2,.3]),st:{Baybay:.5}},
+ leioren1:{name:'Gavreel Leioren I',col:'#7f6a9a',tag:'',bio:'President 120–112 PAX. The Matthias Secession fell in his term; held the Federation together with the Unity Acts and the Great Compromise.',pull:P([-.1,.2,-.2,.1,.5,.5,.6,.5,.3,.3,.4]),st:{'Las Matthias':-.5}},
+ reformer:{name:'“The Reformer” (name not recorded)',col:'#d35400',tag:'',bio:'Attempted electoral reform c. 68–64 PAX; watered down by the Senate. The Chronicle gives no name.',pull:P([.6,.6,.6,.6,.5,.5,-.4,-.6,-.7,.2,.2])},
+ granit:{name:'David Granitseyevich',col:'#16a085',tag:'',bio:'“The Pacifier.” Born in Ezechiel (62 PAX); Governor, Senator, elected President at 42 (20 PAX) on radical PR and constitutional reform. Resigned in 14 PAX.',pull:P([.5,.5,.5,.7,.6,.6,-.5,-.7,-.7,.3,.3]),st:{'Northern Commonwealth':.8}},
+ leioren2:{name:'Gavreel Leioren II',col:'#6c5b7b',tag:'',bio:'President 14–3 PAX. Campaigned on a compromise version of Granitseyevich’s reforms; presided over the outbreak of the Solaria War; ran for repeated re-election.',pull:P([-.1,.2,-.2,.2,.6,.6,.7,.5,.2,.2,.4])},
+ xarpaii3:{name:'Xarpaii (Adrastus VI), age 29',col:'#1e8449',tag:'',bio:'Lord Mayor of Jumongrad from 19. Defeated Leioren II in 3 PAX on a platform of finishing the reforms and ending the war. The future Deliverer (Xarpeius).',pull:P([.4,.5,.6,.8,.7,.6,-.3,-.7,-.9,.3,.4]),st:{Erimos:.6}},
+ newguard:{name:'UC Old Order nominee (New Guard)',col:'#7d3c98',tag:'',bio:'The hard-right splinter of 3 PAX, shown here with the United Conservatives’ Old Order wing, its nearest 164-era party. The Chronicle names no candidate.',pull:P([-1,-.6,-1,-.8,-.4,-.5,.2,1,.9,-.4,-.2])},
+ xarpeius:{name:'Xarpeius, the Deliverer',col:'#117a65',tag:'',bio:'President-Consul, then President of the Second Republic from 58 AAX until he died in office at 139. Chosen by the Assembly in canon; a direct run is hypothetical.',pull:P([.7,.7,.7,.9,.9,.9,.5,.2,-.2,.6,.5]),st:{Erimos:.5}},
+ voss:{name:'Alaric Voss',col:'#2874a6',tag:'',bio:'First Prime Minister of the Second Republic (58 AAX). A hypothetical presidential run; no party is recorded.',pull:P([.3,.3,.3,.6,.9,.8,.3,.1,-.3,.3,.3])},
+ nuelikuz:{name:'Alexei Nuelikuz',col:'#cb4335',tag:'',bio:'Leader of the Latrevian Soviet Republic of Paradeisos; Senator after Paradeisos joined the Third Republic; known for his enthusiasm for military aviation. A hypothetical national run.',pull:P([.5,.4,.5,.2,-.2,-.1,-.8,-.9,-.9,.1,.9]),st:{Paradeisos:.9}},
+ marcus:{name:'Marcus von Matthews',col:'#7d6608',tag:'',bio:'Governor of Las Matthias 52–162 AAX; declared the city neutral in the civil war and let republican convoys through. A hypothetical run.',pull:P([-.1,.2,-.2,.1,.4,.4,.4,.3,.1,.2,.4]),st:{'Las Matthias':.9}},
+ ucoonom:{name:'UC Old Order nominee',col:'#7d3c98',tag:'cons',bio:'Standard-bearer of the original United Conservatives (the Old Order wing). The Chronicle names no candidates, so the person is a placeholder; the party is real.',pull:P([-.9,-.5,-.9,-.7,-.2,-.4,.3,1,.6,-.3,.1])},
+ oppnom:{name:'Opposition and independents nominee',col:'#7f8c8d',tag:'',bio:'Before the CDP, SPP and LLP existed, the Chronicle records no organised opposition, so this stands for independents and the non-party left. The person is a placeholder.',pull:P([.5,.6,.5,.6,.1,.1,-.5,-.7,-.7,.2,1])},
+ lataya:{name:'Ezekiel Lataya',col:'#5b7c99',tag:'',bio:'“The Weaver.” First Prime Minister of the Federal Republic (2 PAX); led the Resistentiae in the exile; killed defending Jumongrad in 45 AAX. A hypothetical presidential run in the years before.',pull:P([.3,.4,.3,.7,.8,.7,.1,-.2,-.5,.3,.4]),st:{Erimos:.3}},
+ albertvm:{name:'Albert von Matthews',col:'#8c7a3b',tag:'',bio:'Xarpaii’s ally in the 13–3 PAX rebuilding of the Vernalius network. Never recorded as a candidate; a hypothetical run.',pull:P([-.2,.2,-.3,.1,.6,.6,.5,.4,.1,.2,.4]),st:{'Las Matthias':.5}},
+ zavryei1:{name:'Zavryei Vernalius',col:'#4f8fb0',tag:'',bio:'Xarpeius’s younger brother; Acting President during the exile (1–5 AAX). Never recorded as a candidate afterwards; a hypothetical run.',pull:P([.5,.5,.5,.8,.8,.8,.5,.3,-.1,.4,.5]),st:{Erimos:.4}},
+ maven:{name:'Maven von Matthews',col:'#9a8a4a',tag:'',bio:'De facto Prime Minister during the exile, de jure after Lataya’s death in 45 AAX. A hypothetical presidential run.',pull:P([-.1,.2,-.2,.2,.6,.6,.5,.4,.2,.2,.4]),st:{'Las Matthias':.5}},
+ vorenus:{name:'Marcus Vorenus',col:'#6d4c41',tag:'',bio:'General who surrendered Xareionople to Zarpaii in 160 AAX. Never recorded as a candidate; a hypothetical standard-bearer for the Loyalist and Old Order voters.',pull:P([-1,-.6,-1,-.9,-.5,-.5,.1,.6,1,-.3,-.1])},
+ madrigal:{name:'Madrigal',col:'#c0392b',tag:'',bio:'LLP Minister of Labour in the first Cabinet. A hypothetical candidate for the Labour and Land Party.',pull:P([1,.8,.8,.6,.2,.3,-.8,-.9,-1,.2,.2])},
+ luisitro:{name:'Luisitro',col:'#6b8e23',tag:'',bio:'LLP Minister of Agriculture and Agrarian Reform in the first Cabinet. A hypothetical candidate for the Agrarian wing.',pull:P([.7,1,.6,.5,.2,.4,-.5,-.6,-.8,.2,.5])},
+ etties:{name:'Etties',col:'#d6578a',tag:'',bio:'SPP Minister of Health in the first Cabinet. A hypothetical SPP candidate.',pull:P([.5,.5,.6,1,.6,.6,-.5,-.7,-.8,.2,.2])},
+ lesdieux:{name:'Les Dieux',col:'#c2185b',tag:'',bio:'SPP Minister of Education in the first Cabinet. A hypothetical SPP candidate.',pull:P([.6,.4,.8,1,.5,.5,-.6,-.8,-.9,.1,.2])},
+ taverne:{name:'Taverné',col:'#2e86c1',tag:'',bio:'CDP Minister of Finance in the first Cabinet. A hypothetical CDP candidate.',pull:P([-.1,.1,0,.3,.9,1,.3,.1,-.3,.2,.2])},
+ rodrigo:{name:'Rodrigo',col:'#17a589',tag:'',bio:'CDP Minister of Transport and Infrastructure in the first Cabinet. A hypothetical CDP candidate.',pull:P([0,.2,.1,.4,1,.8,.1,-.1,-.4,.2,.3])},
+ santelmo:{name:'Santelmo',col:'#566573',tag:'',bio:'Non-party Minister of Justice in the first Cabinet. A hypothetical cross-party candidate.',pull:P([.1,.2,.1,.4,.6,.6,.4,.2,-.2,.3,.4])},
+ blank:{name:'New candidate',col:'#7f8c8d',tag:'',bio:'',pull:P([0,0,0,0,0,0,0,0,0,0,0])}};
+const SCEN=[
+ {id:'164',n:'164 AAX — first Third Republic election',year:'164 AAX',note:'Zarpaii won in a landslide (Chronicle). The three opponents are unnamed placeholders. Mateo, von Altmark and Varo are hypothetical entrants, off by default.',voters:null,
+  cands:[{t:'zarpaii'},{t:'consnom'},{t:'loynom'},{t:'regnom'},{t:'mateo',on:false,hyp:true},{t:'altmark',on:false,hyp:true},{t:'delune',on:false,hyp:true,o:{name:'Astrid de Lune (runs instead)'}},{t:'marcus',on:false,hyp:true},{t:'nuelikuz',on:false,hyp:true},{t:'vorenus',on:false,hyp:true},{t:'taverne',on:false,hyp:true}]},
+ {id:'126',n:'126 AAX — the election of Latreus',year:'126 AAX',pn:{UCR:.7,UCOO:.7,Loyalist:.5,Labour:-.3,Student:-.4,SPP:-.4,Agrarian:-.2},mg:{UCR:'UCOO',Loyalist:'UCOO',EA:'Regional'},note:'Latreus, the conservative candidate, is elected President at 42 after eighteen years barred by his father’s decree. No votes survive in canon: this projects the 164-era vote mix back onto the thirteen States that existed then, tilted toward the right and the old order, since he wins (the east, Aronia, Bambu and Paradeisos were not yet States). Opponents are named by party only, the people being placeholders; Mateo, Zarpaii and Zavryei II are hypothetical.',
+  voters:['Erimos','Lancia','Northern Commonwealth','Las Matthias','Heliosberg','Baybay','Duaterre','Alexagrad','New Latrei','New Solaris','New Erimos','Haradia','Bahsin'],
+  cands:[{t:'latreus'},{t:'prognom'},{t:'regnom'},{t:'mateo',on:false,hyp:true,o:{st:{'Las Matthias':.6,Heliosberg:.7},bio:'Chancellor-to-be (b. 83 AAX), Latreus’s classmate and friend, age 43 in 126. Never ran; a hypothetical run. Heliosberg is the successor of Matthewsburg, his family’s own state, so it leans to him here.'}},{t:'zarpaii126',on:false,hyp:true},{t:'zavryei',on:false,hyp:true}]},
+ {id:'p155',n:'155 PAX — the first Federation election (draft)',year:'155 PAX',pn:{UCR:.7,UCOO:.7,Loyalist:.4,Labour:-.5,Student:-.6,SPP:-.5,'CDP-A':-.3,'CDP-B':-.3,Agrarian:-.1},mg:{Labour:'Regional',Agrarian:'Regional',Student:'Regional',SPP:'Regional','CDP-A':'UCOO','CDP-B':'UCOO',UCR:'UCOO',Loyalist:'UCOO',EA:'Regional'},note:'Adrastus IV wins on the United Conservatives ticket at 45 (Chronicle). Only eight core States are voting; none of the later parties exist, so the left and independents are folded into one opposition and the CDP voters into the Conservatives (the CDP split from them in 140 PAX) (Erimos, Lancia, Las Matthias, Heliosberg, Baybay, Duaterre, Alexagrad, Bahsin); the vote is the 164-era mix tilted toward the old Conservatives, since the CDP, SPP and LLP did not yet exist. Opponents are named by party only, the people being placeholders.',
+  voters:["Erimos", "Lancia", "Las Matthias", "Heliosberg", "Baybay", "Duaterre", "Alexagrad"],cands:[{t:'adrastus4'},{t:'oppnom'}]},
+ {id:'p20',n:'20 PAX — Granitseyevich elected (draft)',year:'20 PAX',pn:{SPP:.3,'CDP-A':.2,'CDP-B':.2,Agrarian:.2,UCR:-.2,UCOO:-.2},mg:{Labour:'SPP',Agrarian:'SPP',Student:'SPP',UCR:'UCOO',Loyalist:'UCOO',EA:'Regional'},note:'Granitseyevich is elected President at 42 on radical reform (Chronicle). Vote tilted modestly toward the reform parties. Opponents are named by party only, the people being placeholders.',
+  voters:["Erimos", "Lancia", "Northern Commonwealth", "Las Matthias", "Heliosberg", "Baybay", "Duaterre", "Alexagrad"],cands:[{t:'granit'},{t:'ucoonom'},{t:'regnom'}]},
+ {id:'p14',n:'14 PAX — the snap election (draft)',year:'14 PAX',pn:{'CDP-A':.3,'CDP-B':.3,UCR:.1},mg:{Labour:'SPP',Agrarian:'SPP',Student:'SPP',UCR:'UCOO',Loyalist:'UCOO',EA:'Regional'},note:'After Granitseyevich resigns, Leioren II wins on a compromise reform platform (Chronicle). The rivals are party nominees (the people are placeholders): the reform camp is shown with the CDP, its nearest 164-era party.',
+  voters:["Erimos", "Lancia", "Northern Commonwealth", "Las Matthias", "Heliosberg", "Baybay", "Duaterre", "Alexagrad"],cands:[{t:'leioren2'},{t:'reformer',o:{name:'CDP nominee (reform camp)',col:'#2e86c1',bio:'Stands for the reform camp that later became the CDP; shown with CDP-B, its nearest 164-era party. The Chronicle names no candidate.',pull:P([0,.1,0,.1,.5,.6,.1,-.2,-.4,.1,.2])}},{t:'ucoonom'},{t:'granit',on:false,hyp:true}]},
+ {id:'p3',n:'3 PAX — Xarpaii defeats Leioren II (draft)',year:'3 PAX',pn:{SPP:.3,Labour:.2,Student:.3,'CDP-A':.2,'CDP-B':.2,UCR:-.4,UCOO:-.3},mg:{Labour:'SPP',Agrarian:'SPP',Student:'SPP',UCR:'UCOO',Loyalist:'UCOO',EA:'Regional'},note:'Only the eight core States vote (Bahsin is not a State until after the Reconquest); New Erimos, New Solaris and Haradia become States after the war. Xarpaii, 29, defeats Leioren II directly at the polls; the New Guard splits from the Conservatives afterwards (Chronicle). The New Guard nominee is shown here as a placeholder third candidate, since the split’s timing is unwritten. No votes are recorded.',
+  voters:["Erimos", "Lancia", "Northern Commonwealth", "Las Matthias", "Heliosberg", "Baybay", "Duaterre", "Alexagrad"],cands:[{t:'xarpaii3'},{t:'leioren2'},{t:'newguard'},{t:'lataya',on:false,hyp:true},{t:'albertvm',on:false,hyp:true}]},
+ {id:'a58',n:'58 AAX — a direct vote for Xarpeius (hypothetical)',year:'58 AAX',pn:{SPP:.4,'CDP-A':.4,'CDP-B':.4,Labour:.3,Agrarian:.3,UCR:-.2,UCOO:-.3,Loyalist:-.4},mg:{Labour:'SPP',Agrarian:'SPP',Student:'SPP',UCR:'UCOO',Loyalist:'UCOO',EA:'Regional'},note:'In canon the Assembly chose Xarpeius as first President of the Second Republic. This imagines a direct popular vote against the first Prime Minister and placeholder rivals. Everything here is hypothetical.',
+  voters:["Erimos", "Lancia", "Northern Commonwealth", "Las Matthias", "Heliosberg", "Baybay", "Duaterre", "Alexagrad", "Bahsin", "New Latrei", "New Erimos", "New Solaris", "Haradia"],cands:[{t:'xarpeius',hyp:true},{t:'voss',hyp:true},{t:'ucoonom'},{t:'regnom'},{t:'zavryei1',on:false,hyp:true},{t:'maven',on:false,hyp:true}]},
+ {id:'a132',n:'132 AAX — Latreus’s re-election (draft)',year:'132 AAX',pn:{UCR:.6,UCOO:.6,Loyalist:.4,Labour:-.3,Student:-.4,SPP:-.4,Agrarian:-.2},mg:{UCR:'UCOO',Loyalist:'UCOO',EA:'Regional'},note:'Latreus wins a second term (Chronicle: second term, “full centralisation”). The vote is tilted as in 126, with an incumbent’s personal strength added. Zarpaii was still a judge until 137 and Zavryei II was Chief Justice; both are off by default.',
+  voters:['Erimos','Lancia','Northern Commonwealth','Las Matthias','Heliosberg','Baybay','Duaterre','Alexagrad','New Latrei','New Solaris','New Erimos','Haradia','Bahsin'],cands:[{t:'latreus',o:{}},{t:'prognom'},{t:'regnom'},{t:'zavryei',on:false,hyp:true},{t:'zarpaii126',on:false,hyp:true,o:{name:'Zarpaii Xarpeius (age 46)'}}]},
+ {id:'a169',n:'169 AAX — Zarpaii’s re-election (draft)',year:'169 AAX',note:'Zarpaii begins her second term in 169 (Chronicle). Mateo, von Altmark and Marcus von Matthews are hypothetical entrants; opponents are placeholders.',
+  voters:null,cands:[{t:'zarpaii',o:{name:'Zarpaii Xarpeius (age 83)'}},{t:'consnom'},{t:'loynom'},{t:'regnom'},{t:'mateo',on:false,hyp:true,o:{name:'Mateo von Matthews (age 86)'}},{t:'altmark',on:false,hyp:true},{t:'etties',on:false,hyp:true},{t:'madrigal',on:false,hyp:true},{t:'taverne',on:false,hyp:true}]},
+ {id:'174',n:'174 AAX — the open succession',year:'174 AAX',note:'Zarpaii steps down after two terms; who succeeds her is not settled in the Chronicle. Everything here is hypothetical: Varo, de Lune and von Altmark are named in canon but never shown running.',voters:null,
+  cands:[{t:'varo',hyp:true},{t:'delune',hyp:true},{t:'altmark',hyp:true},{t:'consnom'},{t:'leftnom',on:false},{t:'nuelikuz',on:false,hyp:true},{t:'marcus',on:false,hyp:true},{t:'madrigal',on:false,hyp:true},{t:'luisitro',on:false,hyp:true},{t:'etties',on:false,hyp:true},{t:'lesdieux',on:false,hyp:true},{t:'taverne',on:false,hyp:true},{t:'rodrigo',on:false,hyp:true},{t:'santelmo',on:false,hyp:true},{t:'vorenus',on:false,hyp:true}]}];
+const candLookup=(S,id)=>S.cands.find(c=>c.id===id);
+function presidential(S,T){
+ const cs=S.cands.filter(c=>c.on);const R={states:{},natR1:{},tot:0,cs};
+ const ids=TILES.filter(t=>t[1]==='L'&&(!S.voters||S.voters.includes(t[0]))).map(t=>t[0]);
+ cs.forEach(c=>R.natR1[c.id]=0);
+ if(!cs.length){R.order=[];R.decided=false;R.fin=[];R.winner=null;R.natR2={};return R;}
+ ids.forEach(id=>{const t=T[id];const contrib={};cs.forEach(c=>contrib[c.id]={});
+  const tw={};let tz=0;LK.forEach(p=>{tw[p]=t.share[p]*Math.exp(K*((S.pn||{})[p]||0));});
+  Object.keys(S.mg||{}).forEach(f=>{tw[S.mg[f]]+=tw[f];tw[f]=0;});LK.forEach(p=>tz+=tw[p]);
+  LK.forEach(p=>{let den=0;cs.forEach(c=>den+=aff(c,p));cs.forEach(c=>contrib[c.id][p]=tw[p]/tz*aff(c,p)/den);});
+  const raw={};let s=0;
+  cs.forEach(c=>{let v=0;LK.forEach(p=>v+=contrib[c.id][p]);
+   let rb=0;Object.keys(c.reg||{}).forEach(r=>{if(REGS[r]&&REGS[r].ids.includes(id))rb+=c.reg[r]||0;});
+   const b=(S.cand[c.id]||0)+((S.candLoc[id]||{})[c.id]||0)+((c.st||{})[id]||0)+rb;
+   raw[c.id]=v*Math.exp(K*b);s+=raw[c.id];});
+  const sh={};cs.forEach(c=>sh[c.id]=raw[c.id]/s);
+  R.states[id]={sh,w:LH[id].seats,contrib};R.tot+=LH[id].seats;cs.forEach(c=>R.natR1[c.id]+=sh[c.id]*LH[id].seats);});
+ cs.forEach(c=>R.natR1[c.id]/=R.tot);
+ const order=cs.map(c=>c.id).sort((a,b)=>R.natR1[b]-R.natR1[a]);
+ R.order=order;R.decided=R.natR1[order[0]]>0.5||order.length<2;R.fin=order.slice(0,2);
+ const runoff=(st)=>{if(R.fin.length<2)return{[R.fin[0]]:1};const [a,b]=R.fin;const ca=cs.find(c=>c.id===a),cb=cs.find(c=>c.id===b);let va=st.sh[a],vb=st.sh[b];
+  cs.forEach(c=>{if(c.id===a||c.id===b)return;const comp=st.contrib[c.id];let tot=0;LK.forEach(p=>tot+=comp[p]);if(tot<=0)return;
+   LK.forEach(p=>{const wa=aff(ca,p),wb=aff(cb,p);const f=st.sh[c.id]*comp[p]/tot*S.tr;va+=f*wa/(wa+wb);vb+=f*wb/(wa+wb);});});
+  const t=va+vb;return{[a]:va/t,[b]:vb/t};};
+ R.natR2={};if(R.fin.length>1){R.fin.forEach(k=>R.natR2[k]=0);}
+ ids.forEach(id=>{const st=R.states[id];st.r2=runoff(st);st.w1=Object.keys(st.sh).sort((a,b)=>st.sh[b]-st.sh[a])[0];
+  st.w2=R.fin.length>1?(st.r2[R.fin[0]]>=st.r2[R.fin[1]]?R.fin[0]:R.fin[1]):R.fin[0];
+  if(R.fin.length>1)R.fin.forEach(k=>R.natR2[k]+=st.r2[k]*st.w/R.tot);});
+ R.winner=R.decided?order[0]:(R.natR2[R.fin[0]]>=R.natR2[R.fin[1]]?R.fin[0]:R.fin[1]);
+ return R;}
+//=== UI ===
+const $=id=>document.getElementById(id);
+let S=newScenario(),mode='leg',chamber='lh',view='lead',vParty='Labour',vCand='zarpaii',sel=[],showR2=false,base=null,hist=[],hp=-1;
+const O={lab:'full',ost:true,cmp:false,pct:false,neut:true,reg:true,zoom:'all',wide:false};
+const GC={},GN={};GR.forEach(g=>{GC[g.k]=g.c;GN[g.k]=g.n;});
+const COAL=['Labour','Agrarian','Student','SPP','CDP-A','CDP-B','EA'],GOV=['Conc','ConcL','Trav'];
+const ZOOM={all:'10 520 1930 1140',lat:'540 520 1400 1140',sol:'10 640 640 960',ost:'1150 520 780 1140'};
+const MAJ={lh:151,ls:27,an:91,si:14,cw:151},TOT={lh:300,ls:52,an:180,si:27,cw:300};
+const CH=[['lh','Latrevian House (300)'],['ls','Latrevian Senate (52)'],['an','Assemblée nationale (180)'],['si','Sénat des Îles (27)'],['cw','Commonwealth groups']];
+const isL=id=>TILES.find(t=>t[0]===id)[1]==='L';
+const entOf=id=>TILES.find(t=>t[0]===id)[1];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sgn=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
+const fmt=v=>v>0?'+'+v.toFixed(2):v<0?'−'+Math.abs(v).toFixed(2):'0';
+const pp=d=>(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(1);
+function isDark(){const t=document.documentElement.dataset.theme;return t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);}
+function mix(h,t){const n=parseInt(h.slice(1),16);const r=n>>16,g=(n>>8)&255,b=n&255;const bg=[230,225,209];const m=(v,i)=>Math.round(v*t+bg[i]*(1-t));return'#'+[m(r,0),m(g,1),m(b,2)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+const divc=v=>v>=0?mix('#2f9e4f',clamp(.25+v*.75,0,1)):mix('#c0392b',clamp(.25-v*.75,0,1));
+const blocc=f=>f>=.5?mix('#2e6fb3',clamp(.3+(f-.5)*2.4,0,1)):mix('#b5502f',clamp(.3+(.5-f)*2.4,0,1));
+function lead(vals,keys){let b=keys[0];keys.forEach(p=>{if(vals[p]>vals[b])b=p;});return b;}
+function second(vals,keys,b){let s=null;keys.forEach(p=>{if(p!==b&&(s===null||vals[p]>vals[s]))s=p;});return s;}
+const cnd=k=>S.cands.find(c=>c.id===k);
+const nm=k=>PNAME[k]||GN[k]||(cnd(k)||{}).name||k;
+const onC=()=>S.cands.filter(c=>c.on);
+const lnm=k=>nm(k).replace(/ \(.*\)/,'');
+function tvals(res,id){const t=res.T[id];
+ if(chamber==='cw'){const g={};GR.forEach(x=>g[x.k]=0);t.keys.forEach(k=>g[GMAP[k]]+=t.seats[k]);return{vals:g,keys:GR.map(x=>x.k),col:GC,n:t.n};}
+ return{vals:t.seats,keys:t.keys,col:PCOL,n:t.n};}
+// ---------- views ----------
+function viewList(){
+ if(mode==='pres')return[['lead','Round-one leader'],['margin','Margin of lead'],['cand','One candidate’s share'],['swing','Share change vs 164'],['flip','Flipped States']];
+ if(chamber==='ls'||chamber==='si')return[['dots','Senators as dots'],['split','Delegation colours'],['changed','Changed vs 164']];
+ const a=[['lead','Largest party'],['margin','Margin of lead'],['party','One party’s strength'],['swing','One party’s seat change'],['flip','Flipped States']];
+ if(chamber==='lh'||chamber==='an')a.push(['bloc','Government vs rest']);return a;}
+function fixView(){if(!onC().some(c=>c.id===vCand)&&onC().length)vCand=onC()[0].id;const v=viewList();if(!v.some(x=>x[0]===view))view=v[0][0];
+ if(chamber==='lh'&&!LK.includes(vParty))vParty='Labour';if(chamber==='an'&&!SK.includes(vParty))vParty='Conc';if(chamber==='cw'&&!GR.some(g=>g.k===vParty))vParty='CL';}
+function tinfo(res,id,ent){
+ const o={fill:null,sty:null,l2:'',dots:null,grad:null,dim:false,flip:false,n:0};
+ if(mode==='pres'){
+  if(ent==='S'){o.dim=true;o.l2='no election';return o;}
+  if(!res.pres.states[id]){o.dim=true;o.l2='not yet a State';return o;}
+  const st=res.pres.states[id],bs=base.pres.states[id]||{sh:{}},P=res.pres;o.n=st.w;
+  const r2=showR2&&!P.decided;const w=r2?st.w2:st.w1;const shw=r2?st.r2[w]:st.sh[w];const cc=cnd(w).col;
+  if(view==='lead'){o.fill=mix(cc,clamp((shw-.3)/.5+.35,.35,1));o.l2=Math.round(shw*100)+'%';}
+  else if(view==='margin'){const s=r2?st.r2:st.sh;const ks=Object.keys(s).sort((a,b)=>s[b]-s[a]);const m=s[ks[0]]-(s[ks[1]]||0);o.fill=mix(cc,clamp(.3+m*1.4,.3,1));o.l2='+'+(m*100).toFixed(0);}
+  else if(view==='cand'){const c=cnd(vCand)||{col:'#888'};const v=st.sh[vCand]||0;o.fill=mix(c.col,clamp(v/.6,.1,1));o.l2=Math.round(v*100)+'%';}
+  else if(view==='swing'){const d=(st.sh[vCand]||0)-(bs.sh[vCand]||0);o.fill=divc(clamp(d/.15,-1,1));o.l2=pp(d*100);}
+  else{o.fill=mix(cc,clamp((shw-.3)/.5+.35,.35,1));o.flip=!!bs.w1&&st.w1!==bs.w1;o.l2=o.flip?'flip':'';}
+  return o;}
+ if(chamber==='ls'||chamber==='si'){
+  if((chamber==='ls')!==(ent==='L')){o.dim=true;return o;}
+  const t=res.T[id],bt=base.T[id];o.dots=t.sen;
+  o.flip=JSON.stringify(t.sen.slice().sort())!==JSON.stringify(bt.sen.slice().sort());
+  if(view==='split'){if(t.sen.every(k=>k===t.sen[0]))o.fill=PCOL[t.sen[0]];else o.grad=t.sen.map(k=>PCOL[k]);}
+  else o.sty='fill:var(--face)';
+  return o;}
+ if(chamber!=='cw'&&(chamber==='lh')!==(ent==='L')){o.dim=true;return o;}
+ const {vals,keys,col,n}=tvals(res,id),bv=tvals(base,id).vals;o.n=n;
+ const b=lead(vals,keys),s2=second(vals,keys,b);
+ if(view==='lead'){o.fill=col[b];o.l2=vals[b]+'/'+n;}
+ else if(view==='margin'){const m=vals[b]-vals[s2];o.fill=mix(col[b],clamp(.3+m/n*1.5,.3,1));o.l2='+'+m;}
+ else if(view==='party'){o.fill=mix(col[vParty],clamp(vals[vParty]/n/.6,.08,1));o.l2=String(vals[vParty]);}
+ else if(view==='swing'){const d=vals[vParty]-bv[vParty];o.fill=divc(clamp(d/Math.max(2,.2*n),-1,1));o.l2=sgn(d);}
+ else if(view==='flip'){o.fill=col[b];o.flip=lead(bv,keys)!==b;o.l2=o.flip?'← '+lnm(lead(bv,keys)).slice(0,10):vals[b]+'/'+n;}
+ else{const g=chamber==='an'?GOV:COAL;let x=0;g.forEach(k=>x+=vals[k]||0);const f=x/n;o.fill=blocc(f);o.l2=Math.round(f*100)+'%';}
+ return o;}
+// ---------- map ----------
+function renderMap(){
+ const res=O.cmp?base:cur;const svg=$('map');svg.setAttribute('viewBox',ZOOM[O.zoom]);
+ let defs='',h='<rect class="sea" x="0" y="0" width="1956" height="2000"/>';
+ const lbl=(x,y,s,c)=>`<text class="${c||'reg'}" x="${x}" y="${y}" text-anchor="middle">${s}</text>`;
+ if(O.reg)h+=lbl(330,560,'CROWN OF SOLARIA')+lbl(900,600,'NICOLATIA ↑ (not shown)')+lbl(960,1560,'LUISARA ↓ (not shown)');
+ if(O.neut)[['_PT','Prot. Terr.']].forEach(([k,n])=>{const g=GEO[k];h+=`<path class="neut" d="${g.d}"/>`;if(n)h+=`<text class="ts" style="font-size:14px" x="${g.lx}" y="${g.ly}" text-anchor="middle">${n}</text>`;});
+ if(O.ost)OSTM.forEach(id=>{h+=`<path class="ohalo" d="${GEO[id].d}"/>`;});
+ const tiles=[];let gi=0;
+ TILES.forEach(([id,ent,short])=>{
+  const g=GEO[id],o=tinfo(res,id,ent);let fillS;
+  if(o.dim)fillS='fill:var(--dimT)';else if(o.grad){const gid='g'+(gi++);const n=o.grad.length;
+   defs+=`<linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">`+o.grad.map((c,i)=>`<stop offset="${i/n}" stop-color="${c}"/><stop offset="${(i+1)/n}" stop-color="${c}"/>`).join('')+'</linearGradient>';fillS=`fill:url(#${gid})`;}
+  else fillS=o.sty||`fill:${o.fill}`;
+  const cls='tile'+(sel.includes(id)?' sel':'')+(o.flip&&!O.cmp?' flipd':'')+(O.ost&&isOst(id)?' ost':'');
+  const tip=tName(id)+(o.l2?' — '+o.l2:'')+(o.dots?' — '+o.dots.map(lnm).join(', '):'');
+  h+=`<g class="${cls}" data-id="${id}" tabindex="0" role="button" aria-pressed="${sel.includes(id)}" aria-label="${tip.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"><title>${tip}</title><path d="${g.d}" style="${fillS}"/></g>`;
+  tiles.push([id,short,o,g]);});
+ tiles.forEach(([id,short,o,g])=>{
+  const lab=O.lab;const nameOn=lab==='full'||lab==='name'||lab==='seats';
+  let v=lab==='full'||lab==='value'?o.l2:(lab==='seats'&&o.n?o.n+(mode==='pres'?' wt':' seats'):'');
+  if(o.dots)v='';
+  const dy=o.dots?-8:(v&&nameOn)?-4:(nameOn?6:0);
+  h+='<g pointer-events="none">';
+  if(nameOn)h+=`<text class="tt" x="${g.lx}" y="${g.ly+dy}" text-anchor="middle">${short}</text>`;
+  if(v)h+=`<text class="ts" x="${g.lx}" y="${g.ly+(nameOn?16:6)}" text-anchor="middle">${v}</text>`;
+  if(o.dots&&lab!=='off'){const n=o.dots.length,gap=24;o.dots.forEach((k,i)=>{h+=`<circle cx="${g.lx+(i-(n-1)/2)*gap}" cy="${g.ly+14}" r="10" fill="${PCOL[k]}" stroke="#222" stroke-width="1.3"/>`;});}
+  h+='</g>';});
+ if(O.ost&&O.reg)h+=lbl(1640,640,'OSTMARCHIA','regO');
+ const ae=document.activeElement,fid=ae&&ae.closest&&ae.closest('#map .tile')?ae.closest('.tile').dataset.id:null;
+ svg.innerHTML=(defs?`<defs>${defs}</defs>`:'')+h;
+ if(fid){const nf=svg.querySelector('.tile[data-id="'+fid+'"]');if(nf)nf.focus({preventScroll:true});}
+ svg.querySelectorAll('.tile').forEach(g=>{const id=g.dataset.id;
+  g.addEventListener('click',e=>pick(id,e.shiftKey||e.ctrlKey||e.metaKey));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(id,e.shiftKey);}});
+  const st=()=>{const t=g.querySelector('title');$('s').textContent=t?t.textContent+(isOst(id)?' · Ostmarchia':''):'';};
+  g.addEventListener('mouseenter',st);g.addEventListener('focus',st);
+  g.addEventListener('mouseleave',()=>{$('s').textContent=sel.length?'Selected: '+sel.map(tName).join(', '):'Select a State or territory on the map';});});
+ $('mapTitle').textContent=O.cmp?'showing the 164 AAX result':'';}
+function legend(){let items=[],note='';
+ const vp=view;
+ if(mode==='pres'){
+  if(vp==='cand'){const c=cnd(vCand)||{col:'#888',name:''};items=[[c.col,'Share of '+c.name]];}
+  else if(vp==='swing')items=[['#2f9e4f','Gains'],['#c0392b','Loses']];
+  else items=onC().map(c=>[c.col,c.name+(c.hyp?' *':'')]);
+  note={lead:'Each State coloured by its first-round leader (paler = narrower lead). Solarian territories do not vote for the Latrevian President.'+(S.voters?' Greyed tiles were not yet States in this election.':'')+(onC().some(c=>c.hyp)?' * hypothetical entrant.':''),margin:'Shade shows the gap between first and second place, in points.',cand:'Shade shows the chosen candidate’s round-one share.',swing:'Change in the chosen candidate’s round-one share against 164 AAX, in points.',flip:'Red outline: the round-one leader differs from 164 AAX.'}[vp];}
+ else if(chamber==='ls'||chamber==='si'){items=(chamber==='ls'?LP:SP).map(p=>[p.c,p.n]);
+  note={dots:chamber==='ls'?'Two dots per State: its two senators.':'Three dots per territory: its three island-council senators.',split:'Tile colour is the delegation: solid if all senators share a party, banded if split.',changed:'Red outline: the senator line-up differs from 164 AAX.'}[vp];}
+ else{const ks=chamber==='cw'?GR:chamber==='lh'?LP:SP;items=ks.map(p=>[p.c,p.n]);
+  if(vp==='party')items=[[PCOL[vParty]||GC[vParty],'Seat share of '+nm(vParty)]];
+  if(vp==='swing')items=[['#2f9e4f','Gains seats'],['#c0392b','Loses seats']];
+  if(vp==='bloc')items=[['#2e6fb3',chamber==='an'?'Concorde + Libéraux + Travaillistes':'Coalition parties (LLP, SPP, CDP, EA)'],['#b5502f','Everyone else']];
+  note={lead:'Each tile shows its largest party and that party’s seats out of the tile’s total.',margin:'Shade shows how many seats separate first and second place.',party:'Shade shows the chosen party’s share of the tile’s seats; the number is its seat count.',swing:'Seat change of the chosen party against 164 AAX.',flip:'Red outline: the largest party differs from 164 AAX; the label names the party that held it.',bloc:'Share of the tile’s seats held by the government bloc.'}[vp];
+  if(chamber==='cw')note+=' Groups are formed from State-list and Assemblée seats.';}
+ $('legend').innerHTML=items.map(i=>`<span><span class="sw" style="background:${i[0]}"></span>${i[1]}</span>`).join('');
+ $('mapNote').textContent=(note||'')+(O.cmp?' (Comparison on: this is the 164 AAX result.)':'');}
+// ---------- results ----------
+const val=(v,tot)=>O.pct?(v/tot*100).toFixed(1)+'%':v;
+function bar(vals,keys,cols,total,maj,labels){
+ let h='<div class="bars">';keys.forEach(k=>{if(vals[k]>0)h+=`<div style="width:${vals[k]/total*100}%;background:${cols[k]}" title="${labels[k]}: ${vals[k]}">${vals[k]>=Math.max(4,total/28)?vals[k]:''}</div>`;});
+ if(maj)h+=`<span class="maj" style="left:${maj/total*100}%" title="Majority ${maj}"></span>`;return h+'</div>';}
+function voteEst(res,ent){const keys=ent==='L'?LK:SK,o={};keys.forEach(k=>o[k]=0);let n=0;TILES.forEach(([id,e])=>{if(e!==ent)return;const t=res.T[id];n+=t.n;keys.forEach(k=>o[k]+=t.share[k]*t.n);});keys.forEach(k=>o[k]=o[k]/n*100);return o;}
+function seatTable(c,b,keys,tot,vote,bvote){let h=`<table><tr><th>Party</th><th>${O.pct?'Share':'Seats'}</th><th>vs 164</th>${vote?'<th>Vote ≈</th><th>vs 164</th>':''}</tr>`;
+ keys.slice().sort((x,y)=>c[y]-c[x]).forEach(k=>{const d=c[k]-b[k];const dd=O.pct?pp(d/tot*100):sgn(d);h+=`<tr><td><span class="sw" style="background:${PCOL[k]}"></span>${PNAME[k]}</td><td>${val(c[k],tot)}</td><td class="${d>0?'up':d<0?'dn':'z'}">${dd}</td>`;
+  if(vote){const dv=vote[k]-bvote[k];h+=`<td>${vote[k].toFixed(1)}%</td><td class="${dv>.05?'up':dv<-.05?'dn':'z'}">${Math.abs(dv)<.05?'0':pp(dv)}</td>`;}h+='</tr>';});return h+'</table>';}
+function gtable(c,b,tot){let h=`<table><tr><th>Group</th><th>${O.pct?'Share':'Seats'}</th><th>vs 164</th></tr>`;GR.forEach(g=>{const d=c[g.k]-b[g.k];h+=`<tr><td><span class="sw" style="background:${g.c}"></span>${g.n}</td><td>${val(c[g.k],tot)}</td><td class="${d>0?'up':d<0?'dn':'z'}">${O.pct?pp(d/tot*100):sgn(d)}</td></tr>`;});return h+'</table>';}
+function enpLine(vals,keys,tot){let s=0;keys.forEach(k=>s+=(vals[k]/tot)**2);return `Effective number of parties (seats): <b>${(1/s).toFixed(2)}</b>.`;}
+function gallagher(seats,vote,keys,tot){let s=0;keys.forEach(k=>s+=(vote[k]-seats[k]/tot*100)**2);return `Disproportionality (Gallagher, State lists): <b>${Math.sqrt(s/2).toFixed(2)}</b>.`;}
+function renderResults(){
+ const res=cur,b=base;let h='';
+ if(mode==='pres'){const P=res.pres,B=b.pres;const sc=SCEN.find(x=>x.id===S.scen)||SCEN[0];const n=c=>cnd(c)||{name:c,col:'#888'};$('resSub').textContent='Latrevia · direct two-round · '+sc.year;
+  if(!P.cs.length){h+='<div class="note">No candidate is running. Tick one under Candidates in the Sliders window.</div>';}
+  else{
+  h+=`<div class="big" style="color:var(--fg)"><span class="sw" style="background:${n(P.winner).col}"></span>${n(P.winner).name} wins</div>`;
+  h+=`<div class="note">${P.decided?'Won outright in the first round (more than 50%).':'No first-round majority, so the top two go to a runoff.'} Latrevia elects its President directly in two rounds (Art. 10); the Commonwealth President is the same person. No electoral college.</div>`;
+  h+=`<table><tr><th>Candidate</th><th>Round 1</th><th>vs ${S.scen==='164'?'164':'start'}</th><th>States led</th></tr>`;
+  P.order.forEach(k=>{const c=n(k);const cnt=Object.values(P.states).filter(s=>s.w1===k).length;const d=(P.natR1[k]-((B.natR1||{})[k]||0))*100;const nb=B.natR1&&B.natR1[k]!==undefined;
+   h+=`<tr><td><span class="sw" style="background:${c.col}"></span>${c.name}${c.hyp?' *':''}</td><td>${(P.natR1[k]*100).toFixed(1)}%</td><td class="${!nb?'z':d>.05?'up':d<-.05?'dn':'z'}">${!nb?'new':Math.abs(d)<.05?'0':pp(d)}</td><td>${cnt}</td></tr>`;});
+  h+='</table>';
+  if(!P.decided){h+=`<div class="hd">Runoff</div><table>`;P.fin.forEach(k=>{const cnt=Object.values(P.states).filter(s=>s.w2===k).length;h+=`<tr><td><span class="sw" style="background:${n(k).col}"></span>${n(k).name}</td><td>${(P.natR2[k]*100).toFixed(1)}%</td><td>${cnt} States</td></tr>`;});h+='</table><div class="row"><label class="chk"><input type="checkbox" id="r2Chk" '+(showR2?'checked':'')+'> Colour the map by runoff winner</label></div>';}}
+  let abt=`<div class="note"><b>${sc.n}.</b> ${sc.note}</div>`;
+  {const mg=S.mg||{},ds={};Object.keys(mg).forEach(f=>(ds[mg[f]]=ds[mg[f]]||[]).push(PNAME[f]));const t=Object.keys(ds).map(d=>ds[d].join(', ')+' → '+PNAME[d]).join('; ');if(t)abt+=`<div class="note"><b>Party history.</b> Parties not yet founded in this year are folded into their forerunners: ${t}. (The LLP’s roots date from the end of the Pax Xarpeia; UC Reform and the Loyalists arose under Latreus; the CDP split from the Conservatives in 140 PAX.)</div>`;}
+  abt+='<div class="note">Draft model: no presidential votes are recorded in canon. Each State’s list-vote mix is split among the candidates by how strongly each “pulls” each party’s voters (Candidates, under Sliders), then adjusted for home State, region and personal strength. * marks a hypothetical entrant; opponents are party nominees whose people are placeholders.</div>';
+  h+=`<details class="about"><summary>About this scenario, party history and the draft model</summary>${abt}</details>`;
+  }else if(chamber==='lh'){$('resSub').textContent='240 list + 60 sectoral';
+  h+='<div class="big">Latrevian House of 300</div>'+bar(res.house,LK,PCOL,300,151,PNAME)+'<div class="note">240 State list seats + 60 sectoral seats. Majority 151.</div>'+seatTable(res.house,b.house,LK,300,voteEst(res,'L'),voteEst(b,'L'))+
+  `<div class="note">Vote ≈ is the State-list vote pooled by list seats; the 60 sectoral seats are national lists: ${LK.map(k=>res.sec[k]?PNAME[k]+' '+res.sec[k]:'').filter(Boolean).join(', ')}.</div>`;
+  const co=COAL.reduce((a,k)=>a+res.house[k],0),cb=COAL.reduce((a,k)=>a+b.house[k],0);h+=`<div class="note">164 coalition parties (LLP, SPP, CDP, EA): <b>${co}</b> of 300 (${sgn(co-cb)} vs 164). ${enpLine(res.house,LK,300)} ${gallagher(res.lhList,voteEst(res,'L'),LK,240)}</div>`;
+ }else if(chamber==='ls'){$('resSub').textContent='two per State';
+  h+='<div class="big">Latrevian Senate of 52</div>'+bar(res.ls,LK,PCOL,52,27,PNAME)+'<div class="note">Two senators per State. Majority 27.</div>'+seatTable(res.ls,b.ls,LK,52);
+ }else if(chamber==='an'){$('resSub').textContent='Solaria';
+  h+='<div class="big">Assemblée nationale of 180</div>'+bar(res.an,SK,PCOL,180,91,PNAME)+'<div class="note">Majority 91. Government after 164 AAX: Concorde + Libéraux + Travaillistes.</div>'+seatTable(res.an,b.an,SK,180,voteEst(res,'S'),voteEst(b,'S'));
+  const g=GOV.reduce((a,k)=>a+res.an[k],0);h+=`<div class="note">Government trio: <b>${g}</b> of 180 ${g>=91?'(majority)':'(no majority)'}. ${enpLine(res.an,SK,180)} ${gallagher(res.an,voteEst(res,'S'),SK,180)}</div>`;
+ }else if(chamber==='si'){$('resSub').textContent='three per territory';
+  h+='<div class="big">Sénat des Îles of 27</div>'+bar(res.si,SK,PCOL,27,14,PNAME)+'<div class="note">Three per territory, chosen by island councils. Modelled as council majorities. Majority 14.</div>'+seatTable(res.si,b.si,SK,27);
+ }else{$('resSub').textContent='both entities';
+  const hl=groups(res.cl,res.cs,2),sl=groups(res.csenL,res.csenS,1),hb=groups(b.cl,b.cs,2),sb=groups(b.csenL,b.csenS,1);
+  h+='<div class="big">Commonwealth House of 300</div>'+bar(hl,GR.map(g=>g.k),GC,300,151,GN)+'<div class="note">225 Latrevian-run + 75 Solarian-run seats, party-list across the whole Commonwealth. Majority 151.</div>'+gtable(hl,hb,300);
+  h+='<div class="hd">Commonwealth Senate of 100 (seated by group)</div>'+bar(sl,GR.map(g=>g.k),GC,100,51,GN)+'<div class="note">50 seats per entity, seated by group. Majority 51.</div>'+gtable(sl,sb,100);}
+ if(O.ost&&mode==='leg'&&(chamber==='lh'||chamber==='ls')){
+  const o={};LK.forEach(k=>o[k]=0);let n=0;OSTM.forEach(id=>{const t=res.T[id];n+=chamber==='lh'?t.n:2;LK.forEach(k=>o[k]+=chamber==='lh'?t.seats[k]:(t.sen.includes(k)?1:0));});
+  const top=LK.slice().sort((a,c)=>o[c]-o[a]).filter(k=>o[k]>0).slice(0,4).map(k=>PNAME[k]+' '+o[k]).join(', ');
+  h+=`<div class="note"><span class="pill">Ostmarchia</span> ten States, ${n} ${chamber==='lh'?'list seats':'senators'}: ${top}. Member States keep their own seats (Art. 27-A).</div>`;}
+ $('results').innerHTML=h;const c=$('r2Chk');if(c)c.onchange=()=>{showR2=c.checked;update();};}
+// ---------- sliders ----------
+function sliderRow(label,color,get,set,o){o=o||{};const row=document.createElement('div');row.className='sl';const id='s'+Math.random().toString(36).slice(2,8);
+ const R=O.wide?2:1,lo=o.lo!==undefined?o.lo:-R,hi=o.hi!==undefined?o.hi:R,fm=o.fm||fmt,rst=o.rst!==undefined?o.rst:0;
+ row.innerHTML=`<label for="${id}"><span class="sw" style="background:${color}"></span>${label}</label><input id="${id}" type="range" min="${lo}" max="${hi}" step="0.05" value="${get()}"><output title="${o.tt?o.tt(get()):'vote ×'+Math.exp(K*get()).toFixed(2)}">${fm(get())}</output><button type="button" class="rs" aria-label="Reset ${label}" title="Reset to start">&#8634;</button>`;
+ const inp=row.querySelector('input'),out=row.querySelector('output');
+ inp.addEventListener('input',()=>{set(+inp.value);out.textContent=fm(+inp.value);out.title=o.tt?o.tt(+inp.value):'vote ×'+Math.exp(K*+inp.value).toFixed(2);update();});
+ inp.addEventListener('change',commit);
+ const vt=v=>fm(v)+(o.tt?', '+o.tt(v):', vote ×'+Math.exp(K*v).toFixed(2));inp.setAttribute('aria-valuetext',vt(+inp.value));inp.addEventListener('input',()=>inp.setAttribute('aria-valuetext',vt(+inp.value)));
+ const reset=()=>{inp.value=rst;set(rst);out.textContent=fm(rst);out.title=o.tt?o.tt(rst):'vote ×'+Math.exp(K*rst).toFixed(2);inp.setAttribute('aria-valuetext',vt(rst));update();commit();};
+ row.querySelector('.rs').onclick=reset;row.addEventListener('dblclick',reset);return row;}
+function renderControls(){renderCands();const c=$('controls');c.innerHTML='<div class="note">Each slider shifts a party’s vote everywhere, relative to its 164 AAX result. The tooltip on a value shows the vote multiplier.</div>';
+ const rw=document.createElement('div');rw.className='row';rw.innerHTML='<label class="chk"><input type="checkbox" id="wideChk" '+(O.wide?'checked':'')+'> Wide range (±2)</label>';c.appendChild(rw);$('wideChk').onchange=e=>{O.wide=e.target.checked;renderControls();};
+ const mk=(title,arr,open,get,set)=>{const d=document.createElement('details');if(open)d.open=true;d.innerHTML=`<summary>${title}</summary>`;arr.forEach(p=>d.appendChild(sliderRow(p.n,p.c,()=>get(p.k),v=>set(p.k,v))));c.appendChild(d);};
+ mk('Blocs (all member parties at once)',GR,chamber==='cw',k=>S.grp[k],(k,v)=>S.grp[k]=v);
+ mk('Latrevian parties',LP,mode==='pres'||chamber==='lh'||chamber==='ls'||chamber==='cw',k=>S.nat[k],(k,v)=>S.nat[k]=v);
+ mk('Solarian parties',SP,mode==='leg'&&(chamber==='an'||chamber==='si'||chamber==='cw'),k=>S.nat[k],(k,v)=>S.nat[k]=v);
+ mk('Ostmarchia-wide (ten States)',LP,false,k=>S.ost[k]||0,(k,v)=>S.ost[k]=v);
+ const b=document.createElement('div');b.className='row';b.innerHTML='<button class="btn" id="resetAll" type="button">Reset to 164 AAX</button><button class="btn" id="zeroNat" type="button">Zero national</button><button class="btn" id="zeroLoc" type="button">Zero local</button>';c.appendChild(b);
+ $('resetAll').onclick=()=>applyPreset('164');
+ $('zeroNat').onclick=()=>{const k=S.loc,o=S.ost,cl=S.candLoc,cs=S.cands,sc=S.scen;S=newScenario(sc);S.cands=cs;S.loc=k;S.ost=o;S.candLoc=cl;renderControls();update(true);commit();};
+ $('zeroLoc').onclick=()=>{S.loc={};S.ost={};S.candLoc={};renderControls();update(true);commit();};}
+function renderCands(){const c=$('cands');c.innerHTML='';if(mode==='pres')renderRoster(c);}
+let curTab='res';
+function showTab(n,focus){if(n==='cands'&&mode!=='pres')n='res';curTab=n;document.querySelectorAll('.tabbar button').forEach(b=>{const on=b.dataset.tab===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});document.querySelectorAll('.tp').forEach(p=>p.hidden=p.id!=='tp-'+n);if(focus)$('tb-'+n).focus();}
+function updateTabs(){$('tb-cands').style.display=mode==='pres'?'':'none';if(curTab==='cands'&&mode!=='pres')showTab('res');}
+function initTabs(){const bs=[...document.querySelectorAll('.tabbar button')];bs.forEach(b=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{const vis=bs.filter(x=>x.style.display!=='none');const i=vis.indexOf(b);let j=-1;if(e.key==='ArrowRight')j=(i+1)%vis.length;else if(e.key==='ArrowLeft')j=(i-1+vis.length)%vis.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=vis.length-1;if(j>=0){e.preventDefault();showTab(vis[j].dataset.tab,true);}};});showTab('res');}
+function renderRoster(c){
+ const sc=SCEN.find(x=>x.id===S.scen)||SCEN[0];
+ const top=document.createElement('div');top.innerHTML=`<div class="hd">Candidates — ${sc.year}</div><details class="about"><summary>About this election</summary><div class="note">${sc.note}</div></details>`;c.appendChild(top);
+ const redo=()=>{renderControls();renderFinder();renderOpts();update(true);commit();};
+ S.cands.forEach((cd,i)=>{const d=document.createElement('details');
+  d.innerHTML=`<summary><span class="sw" style="background:${cd.col}"></span>${cd.name}${cd.hyp?' *':''}${cd.on?'':' (not running)'}</summary>`;
+  const on=document.createElement('div');on.className='row';on.innerHTML=`<label class="chk"><input type="checkbox" ${cd.on?'checked':''}> Running</label><button class="btn" type="button">Remove</button>`;
+  on.querySelector('input').onchange=e=>{cd.on=e.target.checked;redo();};on.querySelector('button').onclick=()=>{S.cands.splice(i,1);redo();};d.appendChild(on);
+  const f=document.createElement('div');f.className='row';f.innerHTML=`<input class="fld" type="text" value="" aria-label="Name" style="flex:1"><input type="color" value="${cd.col}" aria-label="Colour">`;
+  const ti=f.querySelector('input[type=text]');ti.value=cd.name;ti.onchange=()=>{cd.name=ti.value||'Candidate';redo();};f.querySelector('input[type=color]').onchange=e=>{cd.col=e.target.value;redo();};d.appendChild(f);
+  if(cd.bio){const b=document.createElement('div');b.className='note';b.textContent=cd.bio;d.appendChild(b);}
+  d.appendChild(sliderRow('Personal strength',cd.col,()=>S.cand[cd.id]||0,v=>S.cand[cd.id]=v));
+  const h1=document.createElement('div');h1.className='hd';h1.textContent='Pull: share of each party’s voters (−1 repels, +1 draws)';d.appendChild(h1);
+  const tt=v=>'weight ×'+Math.exp(3*v).toFixed(1);
+  LK.forEach(p=>d.appendChild(sliderRow(PNAME[p],PCOL[p],()=>cd.pull[p]||0,v=>cd.pull[p]=v,{lo:-1,hi:1,tt})));
+  const h2=document.createElement('div');h2.className='hd';h2.textContent='Regional strength';d.appendChild(h2);
+  Object.keys(REGS).forEach(r=>d.appendChild(sliderRow(REGS[r].n,cd.col,()=>cd.reg[r]||0,v=>cd.reg[r]=v,{tt:v=>'vote ×'+Math.exp(K*v).toFixed(2)})));
+  const h3=document.createElement('div');h3.className='hd';h3.textContent='Home State and local bonuses';d.appendChild(h3);
+  const ids=Object.keys(cd.st||{}).filter(k=>cd.st[k]);
+  const chips=document.createElement('div');chips.className='note';chips.textContent=ids.length?ids.map(k=>tName(k)+' '+fmt(cd.st[k])).join(' · '):'None.';d.appendChild(chips);
+  const g=document.createElement('div');g.className='row';
+  g.innerHTML=`<select aria-label="State">${TILES.filter(t=>t[1]==='L').map(t=>`<option value="${t[0]}">${tName(t[0])}</option>`).join('')}</select><button class="btn" type="button" data-v="0.6">Home +0.6</button><button class="btn" type="button" data-v="-0.6">Weak −0.6</button><button class="btn" type="button" data-v="0">Clear</button>`;
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{cd.st=cd.st||{};cd.st[g.querySelector('select').value]=+b.dataset.v;redo();});d.appendChild(g);
+  c.appendChild(d);});
+ const a=document.createElement('div');a.className='row';
+ a.innerHTML=`<select id="addSel" aria-label="Add candidate">${Object.keys(CLIB).map(k=>`<option value="${k}">${CLIB[k].name}</option>`).join('')}</select><button class="btn" id="addC" type="button">Add candidate</button>`;
+ c.appendChild(a);
+ $('addC').onclick=()=>{const t=CLIB[$('addSel').value];S.cands.push(mkCand(Object.assign({},t,{pull:Object.assign({},t.pull),st:Object.assign({},t.st||{}),reg:Object.assign({},t.reg||{}),on:true,hyp:true})));redo();};
+ const tr=document.createElement('details');tr.open=true;tr.innerHTML='<summary>Runoff</summary>';tr.appendChild(sliderRow('Runoff transfers','#888',()=>S.tr,v=>S.tr=v,{lo:0,hi:1.5,rst:1,fm:v=>'×'+v.toFixed(2),tt:v=>'share of eliminated voters who still vote'}));c.appendChild(tr);}
+// ---------- tile card ----------
+function selSummary(){return sel.length?sel.length+' selected: '+sel.map(tName).join(', '):'';}
+function tileTable(){const id=sel[sel.length-1];if(!id)return'';const res=cur,t=res.T[id],bt=base.T[id],keys=t.keys;let h='';
+ if(mode==='pres'&&t.ent==='L'&&res.pres.states[id]){const st=res.pres.states[id],bs=base.pres.states[id]||{sh:{}};h+='<table><tr><th>Candidate</th><th>Round 1</th><th>vs start</th></tr>'+onC().sort((a,b)=>st.sh[b.id]-st.sh[a.id]).map(c2=>{const nb=bs.sh[c2.id]!==undefined;const d=(st.sh[c2.id]-(bs.sh[c2.id]||0))*100;return`<tr><td><span class="sw" style="background:${c2.col}"></span>${c2.name}</td><td>${(st.sh[c2.id]*100).toFixed(1)}%</td><td class="${!nb?'z':d>.05?'up':d<-.05?'dn':'z'}">${!nb?'new':Math.abs(d)<.05?'0':pp(d)}</td></tr>`;}).join('')+'</table>';}
+ h+=`<div class="note">${t.ent==='L'?'House list seats':'Assemblée seats'}: ${t.n}. ${t.ent==='L'?'Senators':'Island senators'}: ${t.sen.map(k=>PNAME[k]).join(', ')}.</div>`;
+ h+='<table><tr><th>Party</th><th>Seats</th><th>Share</th><th>vs 164</th></tr>'+keys.slice().sort((a,b)=>t.seats[b]-t.seats[a]).filter(k=>t.seats[k]||bt.seats[k]).map(k=>{const d=t.seats[k]-bt.seats[k];return`<tr><td><span class="sw" style="background:${PCOL[k]}"></span>${PNAME[k]}</td><td>${t.seats[k]}</td><td>${(t.share[k]*100).toFixed(1)}%</td><td class="${d>0?'up':d<0?'dn':'z'}">${sgn(d)}</td></tr>`;}).join('')+'</table>';
+ return h;}
+function renderTile(){const c=$('tileCard');
+ const quick='<div class="row"><span class="note" style="margin:0">Select:</span><button class="btn" data-q="ost" type="button">Ostmarchia</button><button class="btn" data-q="L" type="button">All Latrevia</button><button class="btn" data-q="S" type="button">All Solaria</button><button class="btn" data-q="none" type="button">Clear</button></div>';
+ if(!sel.length){c.innerHTML='<div class="note">Click a tile to see its seats and set local sliders, which add to the national swing. Shift-click adds more tiles, and one slider then moves them all.</div>'+quick;bindQuick();return;}
+ const id=sel[sel.length-1];
+ let h=`<div class="hd">${sel.length>1?sel.length+' tiles selected (editing '+tName(id)+' shown)':tName(id)} ${isOst(id)&&sel.length===1?'<span class="pill">Ostmarchia</span>':''}</div>`;
+ if(sel.length>1)h+=`<div class="note">${sel.map(tName).join(', ')}</div>`;
+ h+='<div id="tt">'+tileTable()+'</div>'+quick;c.innerHTML=h;
+ const hasL=sel.some(isL),hasS=sel.some(x=>!isL(x));
+ const hd=document.createElement('div');hd.className='hd';hd.textContent=sel.length>1?'Local sliders (applied to all selected)':'Local sliders';c.appendChild(hd);
+ const apply=(ent,k,v)=>sel.forEach(x=>{if(entOf(x)===ent){(S.loc[x]=S.loc[x]||{})[k]=v;}});
+ const getv=(ent,k)=>{const x=sel.filter(y=>entOf(y)===ent).pop();return x?((S.loc[x]||{})[k]||0):0;};
+ if(mode==='pres'&&hasL){const d=document.createElement('div');d.innerHTML='<div class="note">Candidate strength in the selected States:</div>';
+  onC().forEach(x=>d.appendChild(sliderRow(x.name,x.col,()=>{const y=sel.filter(isL).pop();return(S.candLoc[y]||{})[x.id]||0;},v=>sel.forEach(y=>{if(isL(y))(S.candLoc[y]=S.candLoc[y]||{})[x.id]=v;}))));c.appendChild(d);}
+ if(hasL)LP.forEach(p=>c.appendChild(sliderRow(p.n,p.c,()=>getv('L',p.k),v=>apply('L',p.k,v))));
+ if(hasS)SP.forEach(p=>c.appendChild(sliderRow(p.n,p.c,()=>getv('S',p.k),v=>apply('S',p.k,v))));
+ const rr=document.createElement('div');rr.className='row';rr.innerHTML='<button class="btn" type="button">Clear local sliders</button>';rr.firstChild.onclick=()=>{sel.forEach(x=>{delete S.loc[x];delete S.candLoc[x];});renderTile();update();commit();};c.appendChild(rr);
+ bindQuick();}
+function bindQuick(){document.querySelectorAll('#tileCard [data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;
+ sel=q==='ost'?OSTM.slice():q==='L'?TILES.filter(t=>t[1]==='L').map(t=>t[0]):q==='S'?TILES.filter(t=>t[1]==='S').map(t=>t[0]):[];update(true);});}
+function pick(id,add){if(add){const i=sel.indexOf(id);if(i>=0)sel.splice(i,1);else sel.push(id);}else sel=(sel.length===1&&sel[0]===id)?[]:[id];if(sel.length)showTab('state');update(true);}
+// ---------- analysis ----------
+const keyList=()=>mode==='pres'?onC().map(c=>({k:c.id,n:c.name,c:c.col})):chamber==='cw'?GR:chamber==='lh'||chamber==='ls'?LP:SP;
+function metricOf(res,k){if(mode==='pres')return res.pres.natR1[k];return chamber==='lh'?res.house[k]:chamber==='ls'?res.ls[k]:chamber==='an'?res.an[k]:chamber==='si'?res.si[k]:groups(res.cl,res.cs,2)[k];}
+function getSw(sc,k){return mode==='pres'?sc.cand[k]:chamber==='cw'?sc.grp[k]:sc.nat[k];}
+function setSw(sc,k,v){if(mode==='pres')sc.cand[k]=v;else if(chamber==='cw')sc.grp[k]=v;else sc.nat[k]=v;}
+function reached(sc,k){const r=compute(sc);return mode==='pres'?r.pres.winner===k:metricOf(r,k)>=MAJ[chamber];}
+let finderKey=null;
+function renderFinder(){const f=$('finder'),ks=keyList();if(!ks.some(x=>x.k===finderKey))finderKey=ks[0].k;
+ f.innerHTML=`<div class="hd">${mode==='pres'?'What does a candidate need to win?':'What does a party need for a majority?'}</div><div class="row"><select id="fkey">${ks.map(x=>`<option value="${x.k}" ${x.k===finderKey?'selected':''}>${x.n}</option>`).join('')}</select><button class="btn" id="fgo" type="button">Find swing</button></div><div id="fout" class="note">Searches that slider upward from where it stands now, holding everything else.</div>`;
+ $('fkey').onchange=e=>{finderKey=e.target.value;};
+ $('fgo').onclick=()=>{const k=finderKey,sc0=JSON.parse(JSON.stringify(S));const out=$('fout');
+  if(reached(sc0,k)){out.innerHTML=mode==='pres'?`${nm(k)} already wins the presidency.`:`${nm(k)} already has a majority (${metricOf(compute(sc0),k)}).`;return;}
+  const at=v=>{const sc=JSON.parse(JSON.stringify(S));setSw(sc,k,v);return reached(sc,k);};
+  const start=getSw(S,k);if(!at(start+4)){out.textContent=`Not reachable even at +4 on that slider (${nm(k)} cannot get there alone).`;return;}
+  let lo=start,hi=start+4;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(at(m))hi=m;else lo=m;}
+  const need=Math.ceil(hi*100)/100;out.innerHTML=`${nm(k)} needs its slider at <b>${fmt(need)}</b> (vote ×${Math.exp(K*need).toFixed(2)}), ${need-start>0?'+'+(need-start).toFixed(2)+' from now':''}. <button class="btn" id="fap" type="button">Apply</button>`;
+  $('fap').onclick=()=>{setSw(S,k,need);renderControls();update(true);commit();};};}
+function renderLists(res){
+ const L=$('lists');let h='';const ents=mode==='pres'?['L']:chamber==='lh'||chamber==='ls'?['L']:chamber==='cw'?['L','S']:['S'];
+ const rows=[],flips=[],all=[];
+ TILES.forEach(([id,ent])=>{if(!ents.includes(ent))return;const o=tinfo(res,id,ent);
+  if(mode==='pres'){const st=res.pres.states[id];if(!st)return;const bs=base.pres.states[id]||{};const s=Object.values(st.sh).sort((a,b)=>b-a);all.push([id,lnm(st.w1)+' '+Math.round(st.sh[st.w1]*100)+'%']);rows.push([id,s[0]-(s[1]||0),`${lnm(st.w1)} +${((s[0]-(s[1]||0))*100).toFixed(1)}`]);if(bs.w1&&st.w1!==bs.w1)flips.push([id,`${lnm(bs.w1)} → ${lnm(st.w1)}`]);}
+  else if(chamber==='ls'||chamber==='si'){const t=res.T[id],bt=base.T[id];const sp=!t.sen.every(k=>k===t.sen[0]);all.push([id,t.sen.map(lnm).join(' / ')]);if(sp)rows.push([id,0,t.sen.map(lnm).join(' / ')]);if(JSON.stringify(t.sen.slice().sort())!==JSON.stringify(bt.sen.slice().sort()))flips.push([id,bt.sen.map(lnm).join(', ')+' → '+t.sen.map(lnm).join(', ')]);}
+  else{const {vals,keys,n}=tvals(res,id),bv=tvals(base,id).vals;const a=lead(vals,keys),b=second(vals,keys,a);all.push([id,lnm(a)+' '+vals[a]+' of '+n]);rows.push([id,(vals[a]-vals[b])/n,`${lnm(a)} +${vals[a]-vals[b]} of ${n}`]);const ba=lead(bv,keys);if(ba!==a)flips.push([id,lnm(ba)+' → '+lnm(a)]);}});
+ const lst=a=>a.length?'<ul class="l">'+a.map(r=>`<li data-id="${r[0]}">${tName(r[0])}<span>${r[r.length-1]}</span></li>`).join('')+'</ul>':'<div class="note">None.</div>';
+ if(mode==='leg'&&(chamber==='ls'||chamber==='si'))h+='<div class="hd">Split delegations</div>'+lst(rows);
+ else h+='<div class="hd">Closest contests</div>'+lst(rows.sort((a,b)=>a[1]-b[1]).slice(0,6));
+ h+=`<div class="hd">Changed vs 164 AAX (${flips.length})</div>`+lst(flips);
+ h+='<details><summary>Show every State and territory as a table</summary><table><caption class="sr">Result by State or territory</caption><tr><th scope="col">State or territory</th><th scope="col">Result</th></tr>'+all.sort((a,b)=>tName(a[0]).localeCompare(tName(b[0]))).map(r=>`<tr><td>${tName(r[0])}</td><td>${r[1]}</td></tr>`).join('')+'</table></details>';
+ L.innerHTML=h;L.querySelectorAll('li').forEach(li=>li.onclick=()=>{sel=[li.dataset.id];update(true);});}
+// ---------- history, share ----------
+const snap=()=>JSON.stringify(S);
+function commit(){try{$('sr').textContent=announce();}catch(e){}const s=snap();if(hist[hp]===s)return;hist=hist.slice(0,hp+1);hist.push(s);if(hist.length>60)hist.shift();hp=hist.length-1;btns();}
+function restore(){S=Object.assign(newScenario(),JSON.parse(hist[hp]));renderControls();update(true);btns();}
+function btns(){$('undoB').disabled=hp<=0;$('redoB').disabled=hp>=hist.length-1;}
+function mapTags(s){['coal','cons','loy','reg'].forEach(t=>{if(s.cand[t]!==undefined){s.cands.filter(c=>c.tag===t).forEach(c=>s.cand[c.id]=s.cand[t]);delete s.cand[t];}});}
+function applyPreset(id){const p=PRESETS.find(x=>x.id===id);S=newScenario(p.sc||'164');p.set(S);mapTags(S);vCand=(onC()[0]||{}).id;$('presetSel').value=id;renderControls();renderFinder();renderOpts();update(true);commit();}
+const PRESETS=[
+ {g:'Precedent',id:'164',n:'164 AAX — as held (precedent)',set(s){}},
+ {g:'Elections',id:'scp155',sc:'p155',n:'155 PAX — first Federation election (draft)',set(s){}},
+ {g:'Elections',id:'scp20',sc:'p20',n:'20 PAX — Granitseyevich elected (draft)',set(s){}},
+ {g:'Elections',id:'scp14',sc:'p14',n:'14 PAX — the snap election (draft)',set(s){}},
+ {g:'Elections',id:'scp3',sc:'p3',n:'3 PAX — Xarpaii defeats Leioren II (draft)',set(s){}},
+ {g:'Elections',id:'sca58',sc:'a58',n:'58 AAX — direct vote for Xarpeius (hypothetical)',set(s){}},
+ {g:'Elections',id:'sc126',sc:'126',n:'126 AAX — the election of Latreus (draft)',set(s){}},
+ {g:'Elections',id:'sca132',sc:'a132',n:'132 AAX — Latreus re-elected (draft)',set(s){}},
+ {g:'Elections',id:'sca169',sc:'a169',n:'169 AAX — Zarpaii re-elected (draft)',set(s){}},
+ {g:'Elections',id:'sc174',sc:'174',n:'174 AAX — open succession (hypothetical)',set(s){}},
+ {g:'Latrevia',id:'cons',n:'What if: conservative surge',set(s){['UCR','UCOO'].forEach(p=>s.nat[p]=.6);s.nat.Loyalist=.5;s.cand.cons=.6;s.cand.loy=.4;}},
+ {g:'Latrevia',id:'left',n:'What if: left wave',set(s){['Labour','Agrarian','Student'].forEach(p=>s.nat[p]=.5);s.nat.SPP=.3;s.nat.PR=.4;s.cand.coal=.2;}},
+ {g:'Latrevia',id:'land',n:'What if: Zarpaii landslide',set(s){COAL.forEach(p=>s.nat[p]=.35);['UCR','UCOO','Loyalist'].forEach(p=>s.nat[p]=-.4);s.cand.coal=.5;s.cand.cons=-.3;}},
+ {g:'Latrevia',id:'split',n:'What if: centre breaks from Labour',set(s){s.nat['CDP-A']=.5;s.nat['CDP-B']=.5;s.nat.Labour=-.35;s.nat.Agrarian=-.2;s.nat.Student=-.3;}},
+ {g:'Latrevia',id:'agr',n:'What if: Agrarian heartland',set(s){s.nat.Agrarian=.8;s.nat.Labour=-.2;s.nat.Student=-.3;}},
+ {g:'Latrevia',id:'stu',n:'What if: Student wave',set(s){s.nat.Student=.9;s.nat.Labour=-.1;s.nat.UCR=-.2;}},
+ {g:'Latrevia',id:'loy',n:'What if: Loyalist revival',set(s){s.nat.Loyalist=.9;s.nat.UCOO=.3;s.cand.loy=.6;}},
+ {g:'Latrevia',id:'reg',n:'What if: Regional bloc breakthrough',set(s){s.nat.Regional=1;s.nat.EA=.3;s.nat.Loyalist=-.2;s.cand.reg=.6;}},
+ {g:'Latrevia',id:'dealign',n:'What if: dealignment (big parties sag)',set(s){['Labour','UCR','CDP-A'].forEach(p=>s.nat[p]=-.3);['Regional','Loyalist','EA','Student'].forEach(p=>s.nat[p]=.4);}},
+ {g:'Ostmarchia',id:'east',n:'What if: Ostmarchian revolt',set(s){s.ost.EA=.9;s.ost.Regional=.6;s.nat.EA=.2;s.cand.reg=.5;}},
+ {g:'Ostmarchia',id:'eastc',n:'What if: Ostmarchia turns conservative',set(s){s.ost.UCR=.5;s.ost.UCOO=.4;s.ost.Loyalist=.4;s.ost.Labour=-.3;}},
+ {g:'Solaria',id:'crown',n:'What if: Crown in crisis',set(s){s.nat.UR=-.7;s.nat.PR=.6;s.nat.Trav=.3;s.nat.Front=.3;}},
+ {g:'Solaria',id:'roy',n:'What if: Royalist rally',set(s){s.nat.UR=.8;s.nat.PR=-.4;s.nat.Trav=-.2;s.nat.Front=-.2;}},
+ {g:'Solaria',id:'isl',n:'What if: Front des Îles surge',set(s){s.nat.Front=.8;s.nat.UR=-.3;s.nat.Conc=-.2;}},
+ {g:'Solaria',id:'rep',n:'What if: Republican surge',set(s){s.nat.PR=.9;s.nat.UR=-.5;s.nat.ConcL=.2;}},
+ {g:'Solaria',id:'tra',n:'What if: Travaillistes surge',set(s){s.nat.Trav=.8;s.nat.UR=-.3;s.nat.Conc=-.3;}},
+ {g:'Solaria',id:'cen',n:'What if: Concorde consolidation',set(s){s.nat.Conc=.4;s.nat.ConcL=.3;s.nat.Front=-.2;s.nat.PR=-.1;}}];
+function randomise(){const m=0.15+Math.random()*0.35;S=newScenario(S.scen);LK.concat(SK).forEach(k=>S.nat[k]=Math.round((Math.random()*2-1)*m*20)/20);
+ TILES.forEach(([id,ent])=>{if(Math.random()<.5){const ks=ent==='L'?LK:SK;const k=ks[Math.floor(Math.random()*ks.length)];S.loc[id]={[k]:Math.round((Math.random()*2-1)*m*10)/10};}});
+ $('presetSel').value='164';renderControls();update(true);commit();}
+function renderShare(){const d=$('share');
+ d.innerHTML='<div class="note">A scenario code holds every slider and display setting. Copy it to keep or send; paste one and press Load.</div><textarea class="fld" id="code" aria-label="Scenario code" spellcheck="false"></textarea><div class="row"><button class="btn" id="cpy" type="button">Copy code</button><button class="btn" id="ld" type="button">Load code</button><button class="btn" id="cpt" type="button">Copy summary</button></div><div class="note" id="shn"></div>';
+ const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify({S,mode,chamber,view,vParty,vCand,O}))));
+ const say=m=>$('shn').textContent=m;
+ const copy=t=>{try{navigator.clipboard.writeText(t).then(()=>say('Copied.'),()=>{$('code').select();say('Select and copy the text above.');});}catch(e){$('code').select();say('Select and copy the text above.');}};
+ $('cpy').onclick=()=>{$('code').value=enc();copy($('code').value);};
+ $('ld').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));
+  S=Object.assign(newScenario(),o.S);mode=o.mode==='pres'?'pres':'leg';chamber=CH.some(c=>c[0]===o.chamber)?o.chamber:'lh';view=o.view||'lead';vParty=o.vParty||vParty;vCand=o.vCand||vCand;Object.assign(O,o.O||{});
+  syncUI();say('Loaded.');}catch(e){say('That code could not be read.');}};
+ $('cpt').onclick=()=>{$('code').value=summaryText();copy($('code').value);};}
+function summaryText(){const r=cur,b=base;let t='Kosmos Map Simulator — scenario vs 164 AAX\n';
+ t+='Latrevian House: '+LK.filter(k=>r.house[k]).sort((a,c)=>r.house[c]-r.house[a]).map(k=>PNAME[k]+' '+r.house[k]).join(', ')+'\n';
+ t+='Latrevian Senate: '+LK.filter(k=>r.ls[k]).sort((a,c)=>r.ls[c]-r.ls[a]).map(k=>PNAME[k]+' '+r.ls[k]).join(', ')+'\n';
+ t+='Assemblée: '+SK.filter(k=>r.an[k]).sort((a,c)=>r.an[c]-r.an[a]).map(k=>PNAME[k]+' '+r.an[k]).join(', ')+'\n';
+ t+='Sénat des Îles: '+SK.filter(k=>r.si[k]).sort((a,c)=>r.si[c]-r.si[a]).map(k=>PNAME[k]+' '+r.si[k]).join(', ')+'\n';
+ const P=r.pres;t+='President: '+(cnd(P.winner)||{name:'none'}).name+(P.decided?' (round one)':' (runoff)')+'\n';return t;}
+// ---------- options ----------
+function renderOpts(){const o=$('opts');
+ const vs=viewList().map(([k,n])=>`<option value="${k}" ${k===view?'selected':''}>${n}</option>`).join('');
+ let sub='';
+ if(mode==='pres'&&(view==='cand'||view==='swing'))sub=`<select id="vsub" aria-label="Candidate">${onC().map(c=>`<option value="${c.id}" ${c.id===vCand?'selected':''}>${c.name}</option>`).join('')}</select>`;
+ else if(mode==='leg'&&(view==='party'||view==='swing'))sub=`<select id="vsub" aria-label="Party">${(chamber==='cw'?GR:chamber==='lh'?LP:SP).map(p=>`<option value="${p.k}" ${p.k===vParty?'selected':''}>${p.n}</option>`).join('')}</select>`;
+ const labs=[['full','Name + value'],['name','Name only'],['value','Value only'],['seats','Name + seat count'],['off','No labels']].map(([k,n])=>`<option value="${k}" ${k===O.lab?'selected':''}>${n}</option>`).join('');
+ const zs=[['all','Whole map'],['lat','Latrevia'],['sol','Solaria'],['ost','Ostmarchia']].map(([k,n])=>`<button class="btn" data-z="${k}" type="button" aria-pressed="${O.zoom===k}" style="${O.zoom===k?'background:var(--hl);color:var(--hlt)':''}">${n}</button>`).join('');
+ const ck=(id,t,v)=>`<label class="o"><input type="checkbox" id="${id}" ${v?'checked':''}> ${t}</label>`;
+ o.innerHTML=`<span class="grp"><span>Colour by</span><select id="vsel">${vs}</select>${sub}</span><span class="grp"><span>Labels</span><select id="lsel">${labs}</select></span><span class="grp"><span>Zoom</span>${zs}</span>`+
+  ck('ostChk','Ostmarchia',O.ost)+ck('cmpChk','Show 164 AAX result',O.cmp)+ck('pctChk','Show seats as %',O.pct)+ck('neutChk','Neutral land',O.neut)+ck('regChk','Region names',O.reg);
+ $('vsel').onchange=e=>{view=e.target.value;renderOpts();update();};
+ const vs2=$('vsub');if(vs2)vs2.onchange=e=>{if(mode==='pres')vCand=e.target.value;else vParty=e.target.value;update();};
+ $('lsel').onchange=e=>{O.lab=e.target.value;update();};
+ o.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{O.zoom=b.dataset.z;renderOpts();renderMap();});
+ [['ostChk','ost'],['cmpChk','cmp'],['pctChk','pct'],['neutChk','neut'],['regChk','reg']].forEach(([id,k])=>$(id).onchange=e=>{O[k]=e.target.checked;update();});}
+function whatText(){const ps=$('presetSel'),sc=ps&&ps.selectedOptions[0]?ps.selectedOptions[0].textContent:'';const vl=(viewList().find(x=>x[0]===view)||[,''])[1];const who=(view==='cand'||view==='swing')&&mode==='pres'?' ('+nm(vCand)+')':(view==='party'||view==='swing')&&mode==='leg'?' ('+nm(vParty)+')':'';const what=mode==='pres'?'Presidential election':(CH.find(c=>c[0]===chamber)||[,''])[1];return `${what} · ${sc}. Colours show: ${vl}${who}. Click a State for details.`;}
+function announce(){if(!cur)return'';if(mode==='pres'){const P=cur.pres;const w=cnd(P.winner);return w?`${w.name} wins the presidency${P.decided?' in round one':' in the runoff'}.`:'No candidate is running.';}const ks=keyList();let b=ks[0];ks.forEach(k=>{if(metricOf(cur,k.k)>metricOf(cur,b.k))b=k;});return `${(CH.find(c=>c[0]===chamber)||[,''])[1]}: ${b.n} is largest with ${metricOf(cur,b.k)} seats.`;}
+function update(full){if(base.sid!==S.scen){base=compute(newScenario(S.scen));base.sid=S.scen;}cur=compute(S);fixView();$('what').textContent=whatText();try{$('headline').textContent=announce();}catch(e){}renderMap();renderResults();legend();renderLists(cur);if(full){renderTile();}else if(sel.length){const t=$('tt');if(t)t.innerHTML=tileTable();}
+ if(!sel.length)$('s').textContent='Select a State or territory on the map';else $('s').textContent='Selected: '+sel.map(tName).join(', ');}
+let cur=null;
+function syncUI(){updateTabs();$('modeTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===mode));$('chamberSel').style.display=mode==='leg'?'':'none';$('chamberSel').value=chamber;fixView();renderOpts();renderControls();renderFinder();update(true);commit();}
+function init(){initTabs();
+ base=compute(newScenario());base.sid='164';cur=base;
+ const mt=$('modeTabs');[['leg','Legislatures'],['pres','Presidential']].forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=n;b.setAttribute('aria-pressed',k===mode);b.onclick=()=>{mode=k;view=viewList()[0][0];syncUI();};mt.appendChild(b);});
+ const cs=$('chamberSel');CH.forEach(([k,n])=>{const o=document.createElement('option');o.value=k;o.textContent=n;cs.appendChild(o);});
+ cs.onchange=()=>{chamber=cs.value;view=viewList()[0][0];syncUI();};
+ const ps=$('presetSel');let og=null;PRESETS.forEach(p=>{if(!og||og.label!==p.g){og=document.createElement('optgroup');og.label=p.g;ps.appendChild(og);}const o=document.createElement('option');o.value=p.id;o.textContent=p.n;og.appendChild(o);});ps.onchange=()=>applyPreset(ps.value);
+ $('tl').innerHTML=TILES.map(t=>`<option value="${tName(t[0])}">`).join('');
+ $('findF').onsubmit=e=>{e.preventDefault();const v=$('q').value.trim().toLowerCase();const t=TILES.find(x=>tName(x[0]).toLowerCase()===v)||TILES.find(x=>tName(x[0]).toLowerCase().startsWith(v)&&v)||TILES.find(x=>tName(x[0]).toLowerCase().includes(v)&&v);if(t){sel=[t[0]];update(true);document.getElementById('tileWin').scrollIntoView({block:'nearest'});}else $('s').textContent='No State or territory matches “'+$('q').value+'”';};
+ $('undoB').onclick=()=>{if(hp>0){hp--;restore();}};$('redoB').onclick=()=>{if(hp<hist.length-1){hp++;restore();}};$('rndB').onclick=randomise;
+ try{const v=localStorage.getItem('xarpeia-theme');if(v)document.documentElement.dataset.theme=v;}catch(e){}
+ $('t').onclick=()=>{const e=document.documentElement,c=isDark()?'dark':'light',n=c==='dark'?'light':'dark';e.dataset.theme=n;try{localStorage.setItem('xarpeia-theme',n);}catch(x){}update();};
+ const zs=[.9,1,1.15,1.3,1.5];let zi=1;
+ const setZ=()=>{$('wrap').style.setProperty('--zoom',zs[zi]);try{localStorage.setItem('kosmos-zoom',zi);}catch(e){}};
+ try{const z=+localStorage.getItem('kosmos-zoom');if(z>=0&&z<zs.length&&localStorage.getItem('kosmos-zoom')!==null)zi=z;const h=localStorage.getItem('kosmos-hc');if(h==='on'){document.documentElement.dataset.hc='on';$('hc').setAttribute('aria-pressed','true');}}catch(e){}
+ setZ();$('tsm').onclick=()=>{zi=Math.max(0,zi-1);setZ();};$('tlg').onclick=()=>{zi=Math.min(zs.length-1,zi+1);setZ();};
+ $('hc').onclick=()=>{const on=document.documentElement.dataset.hc!=='on';if(on)document.documentElement.dataset.hc='on';else delete document.documentElement.dataset.hc;$('hc').setAttribute('aria-pressed',on);try{localStorage.setItem('kosmos-hc',on?'on':'off');}catch(e){}update();};
+ $('helpB').onclick=()=>{const d=$('help');d.open=true;d.scrollIntoView({block:'start'});d.querySelector('summary').focus();};
+ renderShare();syncUI();}
+if(typeof document!=='undefined'&&document.getElementById('map'))init();
+</script>
+</body>
+</html>
